@@ -1,16 +1,39 @@
-В этом репозитории предложены задания для курса по вычислениям на видеокартах 2026.
+[← GPU gallery](https://github.com/Jigokuraku01/GPGPUTasks2026#projects) · CUDA · [V100 benchmark](https://github.com/GPGPUCourse/GPGPUTasks2026/pull/496#issuecomment-6273781513) · [Original brief ↗](https://github.com/GPGPUCourse/GPGPUTasks2026/tree/task04)
 
-[Остальные задания](https://github.com/GPGPUCourse/GPGPUTasks2026/).
+# A single-pass prefix scan
 
-# Задание 4. Префиксная сумма
+An inclusive scan returns a running total at **every** position. My CUDA kernel scans 100 million unsigned integers in **1.001 ms** on a Tesla V100, carrying totals between blocks in the same launch.
 
-[![Build Status](https://github.com/GPGPUCourse/GPGPUTasks2026/actions/workflows/cmake.yml/badge.svg?branch=task04&event=push)](https://github.com/GPGPUCourse/GPGPUTasks2026/actions/workflows/cmake.yml)
+![The first four numbers sum to 10. Adding 10 to the local prefixes of the second tile gives 15, 16, 18 and 21.](docs/images/prefix-scan.svg)
 
-В этом задании вам предлагается выбрать API (OpenCL, CUDA или Vulkan) реализовать алгоритм подсчета префиксных сумм (Scan):
+*Two four-element tiles illustrate the calculation. The kernel uses 4,096 elements per tile.*
 
-1) Алгоритм должен масштабироваться линейно от мощности видеокарты (т.е. хорошо ложиться на модель массового параллелизма)
-2) Например он может реализовывать идеи с лекции
-3) Или вы можете постараться сделать что-то более эффективное (например обеспечив меньшее суммарное колчиество чтений и записей VRAM)
-4) *(опциональное)* За дополнительные супер-пупер баллы ```престижа``` постарайтесь сделать что-то ДЕЙСТВИТЕЛЬНО БЫСТРОЕ, попробуйте ВЫРВАТЬСЯ ИЗ РАМОЧЕК ВОЗМОЖНОГО, за это вы получите баллы ```гипер-престижа``` (главное убедитесь что я вам в баллах при закрытии PR об этом не забыл - пишите в личку если что).
+## How one tile learns about its neighbors
 
-**Дедлайн**: 23:59 19 октября. Но очень советую сделать в ближайшую неделю. В целом в рамках курса будет много домашних заданий и будет тяжело.
+1. **Scan locally.** A block of 256 threads claims a tile. Each thread loads four adjacent values at a time with `uint4` and computes their running totals. [Warp shuffles](src/kernels/cu/prefix_sum_01_reduction.cu#L25-L39) combine those totals across lanes.
+2. **Publish a subtotal.** The first warp scans the segment totals. One lane stores the tile sum and a state flag together in a 64-bit atomic value.
+3. **Look back.** The [look-back loop](src/kernels/cu/prefix_sum_01_reduction.cu#L41-L87) walks earlier tiles in groups of 32. It adds their subtotals until it finds a complete prefix. At that point every earlier tile is accounted for.
+4. **Write once.** The block adds the incoming prefix to its local results, publishes the complete prefix for later tiles and writes its [output](src/kernels/cu/prefix_sum_01_reduction.cu#L139-L189).
+
+## Checking the result
+
+The [driver](src/main_prefix_sum.cpp) builds a sequential CPU reference and compares all 100 million outputs. The reported time is the median of ten GPU runs. The operation processes about **99.86 billion values per second** at this size.
+
+## Run locally
+
+Use CMake 3.20+, Ninja, a C++17 compiler, GoogleTest, the Vulkan SDK with `glslc` and the CUDA Toolkit. Replace `86` with your GPU’s compute capability without the decimal point. See the [Linux dependencies](scripts/linux/).
+
+```sh
+git clone --single-branch --branch task04 https://github.com/Jigokuraku01/GPGPUTasks2026.git
+cd GPGPUTasks2026
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+  -DGPU_CUDA_SUPPORT=ON -DCMAKE_CUDA_ARCHITECTURES=86
+cmake --build build --parallel 2 --target main_prefix_sum
+./build/main_prefix_sum 0
+```
+
+The last argument selects a device. Replace `0` with the index of your CUDA GPU.
+
+---
+
+[← Tensor Cores](https://github.com/Jigokuraku01/GPGPUTasks2026/tree/task03) · [All projects](https://github.com/Jigokuraku01/GPGPUTasks2026#projects) · [Radix sort →](https://github.com/Jigokuraku01/GPGPUTasks2026/tree/task05)
