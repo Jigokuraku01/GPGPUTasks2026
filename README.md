@@ -1,62 +1,52 @@
-В этом репозитории предложены задания для курса по вычислениям на видеокартах 2026.
+[← GPU gallery](https://github.com/Jigokuraku01/GPGPUTasks2026#projects) · CUDA · [V100 benchmark](https://github.com/GPGPUCourse/GPGPUTasks2026/pull/808#issuecomment-7085823559) · [Original brief ↗](https://github.com/GPGPUCourse/GPGPUTasks2026/tree/task08)
 
-[Остальные задания](https://github.com/GPGPUCourse/GPGPUTasks2026/).
+# Ray tracing with a GPU-built BVH
 
-# Задание 8. Real-time построение Linear BVH (LBVH) для трассировки лучей
+The left image shows which triangle each camera ray hits. The right shows how much of the surrounding hemisphere is blocked. Look under the beard and inside the bag, where nearby surfaces occlude the most light.
 
-[![Build Status](https://github.com/GPGPUCourse/GPGPUTasks2026/actions/workflows/cmake.yml/badge.svg?branch=task08&event=push)](https://github.com/GPGPUCourse/GPGPUTasks2026/actions/workflows/cmake.yml)
+| Closest hit · triangle IDs | Any hit · ambient occlusion |
+| :---: | :---: |
+| ![Individual triangles on the Gnome mesh in different colors](docs/images/face_ids.webp) | ![Soft shadows under the beard and inside the bag](docs/images/ambient_occlusion.webp) |
 
-В этом задании вам предлагается выбрать API (OpenCL, CUDA или Vulkan) реализовать на GPU алгоритм построения LBVH для ускорения трассировки лучей.
+*Gnome · 764 triangles · 2,177 × 1,901 pixels · eight occlusion rays per visible surface sample.*
 
-Благодаря трассировке лучей мы отрендерим два frame buffer:
+## Building a tree on the GPU
 
-1) Frame buffer с номером треугольника в каждом пикселе (удобно для тестирования и для [deffered rendering](https://learnopengl.com/Advanced-Lighting/Deferred-Shading))
+The ray tracer can skip thousands of triangles with a single bounding-box test. I built a linear bounding volume hierarchy (LBVH) in CUDA to put nearby triangles together.
 
-<img width="544" height="475" alt="Номера треугольников модели гнома" src="docs/images/gnome-face-ids.png" />
+1. **Order the triangles.** [Morton codes](src/kernels/cu/morton_codes.cu) interleave ten bits from each coordinate of a normalized centroid. A stable Thrust sort reorders triangle indices by their 30-bit codes.
+2. **Connect the nodes.** Each internal node finds its range of sorted keys and a split point from [shared bit prefixes](src/kernels/cu/build_lbvh.cu). The [bounds pass](src/kernels/cu/build_lbvh_bounds.cu) walks up from the leaves. The second child to arrive merges both boxes.
+3. **Trace two kinds of rays.** Both traversals use an [explicit stack](src/kernels/cu/ray_tracing_render_using_lbvh.cu). A camera ray searches for the closest triangle. An occlusion ray can stop at the first blocker.
 
-2) Frame buffer с Ambient Occlusion показывающим как много внешнего прямого света попадает в эту точку поверхности, например у гнома внутри сумки поэтому темно, а на бороде - светло:
+## Construction and rendering costs
 
-<img width="544" height="475" alt="Ambient Occlusion модели гнома" src="docs/images/gnome-ambient-occlusion.png" />
+| Scene | Triangles | Build the tree | Trace one frame |
+| :--- | ---: | ---: | ---: |
+| Gnome | 764 | 0.110 ms | 16.20 ms |
+| San Miguel | 9,980,699 | 11.02 ms | 780.40 ms |
+| Powerplant | 12,759,246 | 13.72 ms | 400.75 ms |
 
-Статья которую мы обсуждали на лекции и идеям которой мы следуем: [Maximizing Parallelism in the Construction of BVHs, Octrees, and k-d Trees, Tero Karras, 2012](https://devblogs.nvidia.com/wp-content/uploads/2012/11/karras2012hpg_paper.pdf)
+These are separate medians of ten runs on a **Tesla V100**. San Miguel has fewer triangles than Powerplant yet takes almost twice as long to trace.
 
-## Датасеты
+I also ran Gnome on an **RTX 3050 Laptop GPU**. Brute-force tracing took 492.07 ms per frame. Tracing with my GPU-built tree took **58.69 ms**, plus 0.11 ms to build it. Using the CPU-built tree for the same GPU traversal produced byte-identical triangle ID and occlusion images.
 
- - [data/gnome](data/gnome) - простая модель гнома - 1.297 вершин, 764 треугольника, уже скачано в репозиторий
- - [data/powerplant](data/powerplant) - детальная модель угольной электростанции - 5.984.083 вершин, 12.759.246 треугольников, нужно скачать [с яндекс.диска](https://disk.yandex.ru/d/u4ORSCvWdITAkw) или [отсюда](https://casual-effects.com/g3d/data10/research/model/powerplant/powerplant.zip)
- - [data/san-miguel](data/san-miguel) - детальная модель местечка расположенного в поместье в Сан-Мигель-де-Альенде, Мексика - 5.933.233 вершин, 9.980.699 треугольников, нужно скачать [с яндекс.диска](https://disk.yandex.ru/d/mIP8q6V9nJiBLw) или [отсюда](https://casual-effects.com/g3d/data10/research/model/San_Miguel/San_Miguel.zip)
+## Run locally
 
-Смотрите какая красота! Это отрисованный frame buffer с ambient occlusion для powerplant:
+Use CMake 3.20+, Ninja, a C++17 compiler, GoogleTest, the Vulkan SDK with `glslc` and the CUDA Toolkit. Replace `86` with your GPU’s compute capability without the decimal point. See the [Linux dependencies](scripts/linux/).
 
-<img width="1614" height="951" alt="Ambient Occlusion модели электростанции" src="docs/images/powerplant-ambient-occlusion.png" />
+```sh
+git clone --single-branch --branch task08 https://github.com/Jigokuraku01/GPGPUTasks2026.git
+cd GPGPUTasks2026
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+  -DGPU_CUDA_SUPPORT=ON -DCMAKE_CUDA_ARCHITECTURES=86
+cmake --build build --parallel 2 --target main_linear_bvh
+./build/main_linear_bvh 0
+```
 
-## Структура исходников проекта в папке
+The last argument selects a device. Replace `0` with the index of your CUDA GPU.
 
- - ```cpu_helpers/build_bvh_cpu.h``` - эталонная однопоточная CPU-реализация построения LBVH
- - ```cpu_helpers/morton_code_cpu.h``` - вспомогательная функция для построения 30-битного 3D кода Мортона для точки из единичного куба
- - ```debug/debug_bvh.h``` - не используется, использовалось для визуализации построенного BVH для отладки
- - ```debug/debug_geometry.h``` - не используется, использовалось для отладки корректности считанной геометрии (через сохранение вершин и треугольников в .ply файл)
- - ```io/camera_reader.h``` - позволяет считать ```CameraViewGPU``` из файла camera.txt - это ракурс который мы хотим отрисовать для каждой сцены, для эксперимента (но не коммитьте это) можете выбрать другой ракурс - для этого откройте модель в [MeshLab](https://www.meshlab.net/), расположите камеру как вам нравится, нажмите ```Ctrl+C```, затем откройте ```camera.txt``` файл и нажмите ```Ctrl+V```
- - ```io/scene_reader.h``` - позволяет считать ```SceneGeometry``` - геометрию датасета (множество 3D точек и треугольников на них покоящихся) из ```.ply```/```.obj```-файла
- - ```kernels/shared_structs/..._gpu_shared.h``` - ```CameraViewGPU```, ```BVHNodeGPU```, ```AABBGPU```, ```MortonCode``` - это аккуратно сделанные структуры в которых нет сложных типов вроде ```point3f```/```bool```/```unsigned short``` которые на разных API могут привести к разной выкладке (layout) объектов этой структуры (разный padding, разный alignment, разный fabric), благодаря этому есть шанс что объект на CPU выглядит так же как выглядит на GPU в OpenCL/CUDA/Vulkan (GLSL) кернелах
+Gnome is bundled. For the large scenes, unpack [Powerplant](https://casual-effects.com/g3d/data10/research/model/powerplant/powerplant.zip) to `data/powerplant/powerplant.obj` and [San Miguel](https://casual-effects.com/g3d/data10/research/model/San_Miguel/San_Miguel.zip) to `data/san-miguel/san-miguel.obj`. With only Gnome installed, the [driver](src/main_linear_bvh.cpp) reports `Results are incomplete!` after saving `results/gnome/framebuffer_*_with_gpu_lbvh.bmp`.
 
-## Что уже реализовано
+---
 
-1) Уже сделано построение LBVH на CPU
-2) Уже сделана трассировка лучей на GPU с перебором всех треугольников (т.е. brute force), она запускается только для маленького датасета ```data/gnome```
-
-## Что вам предлагается сделать
-
-1) ```5 баллов``` Реализуйте трассировку лучей на GPU используя LBVH - то есть вам нужно реализовать обход BVH иерархии (без рекурсии).
-2) ```10 баллов``` Постройте LBVH на GPU. Для сортировки можно использовать любой код - в т.ч. чужой, крайне рекомендуется использовать стабильную сортировку.
-3) Оттрасируйте лучи на GPU используя построенный на GPU LBVH.
-4) Дополнительные ```5 баллов престижа``` если вы сделаете **denoising**. Подумайте - вероятно это не такая сложная задача, ведь ее можно делать на основании результатов отрисованных **framebuffers**. Например если у вас есть в каждом пикселе экрана вектор нормали к поверхности и т.п.. В таком случае в PR должны быть приложены картинки Ambient Occlusion в двух экземплярах на каждый датасет - до и после удаления шума.
-5) Дополнительные ```10 баллов престижа``` если вы добавите hardware-accelerated Ray Tracing (использующий RT cores). Учтите что сейчас на CI используется Tesla V100 - в ней нет RT cores, поэтому если вы их использовали и хотите чтобы решение прошло тестирование на GPU с RT cores - напишите мне/в чат курса.
-
-Итого можно получить ```15 баллов``` + ```15 баллов престижа``` + **ПРИЗОВЫЕ**.
-
-При отправке PR достаточно приложить ваш локальный вывод. И если вы сделали **denoising** - 6 картинок - пара картинок до/после для каждой сцены. Если вы проявили любопытство и сделали что-то еще - расскажите об этом (вероятно тоже с картинками).
-
-**Дедлайн**: 23:59 16 ноября - трассировка лучей с обходом LBVH без рекурсии.
-
-**Дедлайн**: 23:59 23 ноября - построение LBVH в модели массового параллелизма.
+[← Sparse matrices](https://github.com/Jigokuraku01/GPGPUTasks2026/tree/task07) · [All projects](https://github.com/Jigokuraku01/GPGPUTasks2026#projects) · [GLSL animation →](https://github.com/Jigokuraku01/GPGPUTasks2026/tree/task09)
