@@ -1,27 +1,27 @@
-**English** · [Русский](README_RU.md) · [← GPU gallery](https://github.com/Jigokuraku01/GPGPUTasks2026#projects) · CUDA · [V100 benchmark](https://github.com/GPGPUCourse/GPGPUTasks2026/pull/496#issuecomment-6273781513)
+**Русский** · [English](README_EN.md) · [← Галерея GPU](https://github.com/Jigokuraku01/GPGPUTasks2026#графика) · [Код](https://github.com/Jigokuraku01/GPGPUTasks2026/tree/task04) · CUDA · [Замеры V100](https://github.com/GPGPUCourse/GPGPUTasks2026/pull/496#issuecomment-6273781513)
 
-# A single-pass prefix scan
+# Префиксные суммы за один проход
 
-An inclusive scan returns a running total at **every** position. My CUDA kernel scans 100 million unsigned integers in **1.001 ms** on a Tesla V100, carrying totals between blocks in the same launch.
+Для каждого элемента массива я вычисляю сумму от начала массива до этого элемента включительно. На Tesla V100 моё ядро CUDA обрабатывает **100 млн беззнаковых целых чисел за 1,001 мс**. Блоки обмениваются промежуточными суммами в рамках одного запуска ядра.
 
-![The first four numbers sum to 10. Adding 10 to the local prefixes of the second tile gives 15, 16, 18 and 21.](docs/images/prefix-scan.svg)
+![Сумма первых четырёх чисел равна 10. Во второй части к локальным суммам 5, 6, 8 и 11 прибавляется 10. Получаются 15, 16, 18 и 21.](docs/images/prefix-scan-ru.svg)
 
-*Two four-element tiles illustrate the calculation. The kernel uses 4,096 elements per tile.*
+*Первые четыре числа в сумме дают 10. Поэтому для второго фрагмента локальные суммы 5, 6, 8 и 11 превращаются в 15, 16, 18 и 21. В ядре один фрагмент содержит 4 096 элементов.*
 
-## How one tile learns about its neighbors
+## Как учесть сумму предыдущих фрагментов
 
-1. **Scan locally.** A block of 256 threads claims a tile. Each thread loads four adjacent values at a time with `uint4` and computes their running totals. [Warp shuffles](src/kernels/cu/prefix_sum_01_reduction.cu#L25-L39) combine those totals across lanes.
-2. **Publish a subtotal.** The first warp scans the segment totals. One lane stores the tile sum and a state flag together in a 64-bit atomic value.
-3. **Look back.** The [look-back loop](src/kernels/cu/prefix_sum_01_reduction.cu#L41-L87) walks earlier tiles in groups of 32. It adds their subtotals until it finds a complete prefix. At that point every earlier tile is accounted for.
-4. **Write once.** The block adds the incoming prefix to its local results, publishes the complete prefix for later tiles and writes its [output](src/kernels/cu/prefix_sum_01_reduction.cu#L139-L189).
+1. **Локальный подсчёт.** Блок из 256 потоков берёт очередной фрагмент. Каждый поток читает по четыре соседних числа через `uint4` и считает их префиксные суммы. Потоки внутри варпа [обмениваются частичными суммами](src/kernels/cu/prefix_sum_01_reduction.cu#L25-L39) через регистры.
+2. **Сумма фрагмента.** Первый варп считает префиксные суммы по сегментам фрагмента. Один поток атомарно записывает сумму фрагмента и флаг готовности в одно 64-битное слово.
+3. **Поиск готового префикса.** Варп [просматривает предыдущие фрагменты](src/kernels/cu/prefix_sum_01_reduction.cu#L41-L87) группами по 32 и складывает их суммы. Как только он встречает готовый префикс, остаётся прибавить его и остановиться. Все более ранние фрагменты уже учтены.
+4. **Запись результата.** Блок публикует полный префикс для следующих блоков, прибавляет найденную сумму к локальным результатам и [записывает их в выходной массив](src/kernels/cu/prefix_sum_01_reduction.cu#L139-L189).
 
-## Checking the result
+## Проверка результата
 
-The [driver](src/main_prefix_sum.cpp) builds a sequential CPU reference and compares all 100 million outputs. The reported time is the median of ten GPU runs. The operation processes about **99.86 billion values per second** at this size.
+[Тестовая программа](src/main_prefix_sum.cpp) последовательно вычисляет префиксные суммы на CPU и сравнивает с эталоном все 100 млн результатов GPU. По медиане десяти запусков скорость составила **99,86 млрд элементов в секунду**.
 
-## Run locally
+## Запуск
 
-Use CMake 3.20+, Ninja, a C++17 compiler, GoogleTest, the Vulkan SDK with `glslc` and the CUDA Toolkit. Replace `86` with your GPU’s compute capability without the decimal point. See the [Linux dependencies](scripts/linux/).
+Для сборки нужны CMake 3.20 или новее, Ninja, компилятор C++17, GoogleTest, Vulkan SDK с `glslc` и CUDA Toolkit. [Скрипты для Linux](scripts/linux/) помогут установить зависимости. В параметре `CMAKE_CUDA_ARCHITECTURES` замените `86` на версию Compute Capability вашей видеокарты без точки.
 
 ```sh
 git clone --single-branch --branch task04 https://github.com/Jigokuraku01/GPGPUTasks2026.git
@@ -32,10 +32,10 @@ cmake --build build --parallel 2 --target main_prefix_sum
 ./build/main_prefix_sum 0
 ```
 
-The last argument selects a device. Replace `0` with the index of your CUDA GPU.
+Последний аргумент выбирает устройство CUDA. Замените `0` на индекс своей видеокарты.
 
 ---
 
-[← Tensor Cores](https://github.com/Jigokuraku01/GPGPUTasks2026/tree/task03) · [All projects](https://github.com/Jigokuraku01/GPGPUTasks2026#projects) · [Radix sort →](https://github.com/Jigokuraku01/GPGPUTasks2026/tree/task05)
+[← Tensor Cores](https://github.com/Jigokuraku01/GPGPUTasks2026/blob/task03/README.md) · [Все проекты](https://github.com/Jigokuraku01/GPGPUTasks2026#графика) · [Поразрядная сортировка →](https://github.com/Jigokuraku01/GPGPUTasks2026/blob/task05/README.md)
 
-[Original brief ↗](https://github.com/GPGPUCourse/GPGPUTasks2026/tree/task04)
+[Исходное задание ↗](https://github.com/GPGPUCourse/GPGPUTasks2026/tree/task04)
