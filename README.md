@@ -1,4 +1,4 @@
-[← GPU gallery](https://github.com/Jigokuraku01/GPGPUTasks2026#projects) · CUDA · [V100 benchmark](https://github.com/GPGPUCourse/GPGPUTasks2026/pull/729#issuecomment-6748276769) · [Original brief ↗](https://github.com/GPGPUCourse/GPGPUTasks2026/tree/task07)
+**English** · [Русский](README_RU.md) · [← GPU gallery](https://github.com/Jigokuraku01/GPGPUTasks2026#projects) · CUDA · [V100 benchmark](https://github.com/GPGPUCourse/GPGPUTasks2026/pull/729#issuecomment-6748276769)
 
 # Sparse matrix–vector multiplication
 
@@ -38,3 +38,5 @@ The last argument selects a device. Replace `0` with the index of your CUDA GPU.
 ---
 
 [← Merge sort](https://github.com/Jigokuraku01/GPGPUTasks2026/tree/task06) · [All projects](https://github.com/Jigokuraku01/GPGPUTasks2026#projects) · [Ray tracing →](https://github.com/Jigokuraku01/GPGPUTasks2026/tree/task08)
+
+[Original brief ↗](https://github.com/GPGPUCourse/GPGPUTasks2026/tree/task07)
