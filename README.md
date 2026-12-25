@@ -1,21 +1,47 @@
-В этом репозитории предложены задания для курса по вычислениям на видеокартах 2026.
+[← GPU gallery](https://github.com/Jigokuraku01/GPGPUTasks2026#projects) · CUDA · [V100 benchmark](https://github.com/GPGPUCourse/GPGPUTasks2026/pull/405#issuecomment-6128087099) · [Original brief ↗](https://github.com/GPGPUCourse/GPGPUTasks2026/tree/task03)
 
-[Остальные задания](https://github.com/GPGPUCourse/GPGPUTasks2026/).
+# Matrix multiplication on Tensor Cores
 
-# Задание 3. Транспонирование и умножение матриц
+On a Tesla V100, my CUDA kernel multiplied a **2,048 × 1,024** matrix by a **1,024 × 4,096** matrix in **0.280 ms**. That includes the time to pack the input data for the Tensor Cores.
 
-[![Build Status](https://github.com/GPGPUCourse/GPGPUTasks2026/actions/workflows/cmake.yml/badge.svg?branch=task03&event=push)](https://github.com/GPGPUCourse/GPGPUTasks2026/actions/workflows/cmake.yml)
+![A highlighted row of A and column of B meet at one output cell, accumulated in FP32.](docs/images/tensor-cores.svg)
 
-В этом задании вам предлагается выбрать API (OpenCL, CUDA или Vulkan) и написать кернелы:
+## Reusing a tile
 
-1) Транспонировать матрицу наивно
-2) Транспонировать матрицу оптимально (coalesced access pattern) благодаря использованию локальной памяти
-3) Умножить две матрицы наивно. Обязательно используйте рабочую группу размером больше 1x1
-4) Умножить две матрицы переиспользуя элементы подгруженные из VRAM благодаря явному кэшированию тайлов в локальной памяти
-5) *(опциональное)* За дополнительные супер-пупер баллы ```престижа``` реализуйте умножение матриц через *WMMA* (если **CUDA**) или *cooperative matrix* (если **Vulkan**). И делитесь достигнутыми GFlops в чате в секции **Benchmarking**, лидеры получат доп. баллы ```гипер-престижа``` (главное убедитесь что я вам в баллах при закрытии PR об этом не забыл - пишите в личку если что).
-6) Отправить **Pull-request** с названием ```Task03 <Имя> <Фамилия> <Аффиляция>```. Имя и фамилию укажите на русском языке.
-7) Не забудьте в описание PR добавить вывод программы - в **pre**-тэгах, чтобы сохранить форматирование, см. [пример](/.github/pull_request_example.md)
+A single output value takes 1,024 multiply-adds. Computing a rectangle of outputs together lets neighboring threads reuse the same rows of A and columns of B.
 
-Про *cooperative matrix* в **Vulkan** посмотрите [слайды 105-110](https://github.com/GPGPUCourse/GPGPUTasks2026/blob/main/slides/GPU_04_matrices_transpose_multiply.pdf)
+| Implementation | Input / accumulator | Median time |
+| :--- | :--- | ---: |
+| [Direct multiplication](src/kernels/cu/matrix_03_multiply_naive.cu) | FP32 / FP32 | 9.512 ms |
+| [Shared memory tiles](src/kernels/cu/matrix_04_multiply_via_local_memory.cu) | FP32 / FP32 | 1.748 ms |
+| [Tensor Cores](src/kernels/cu/matrix_05_multiply_wmma.cu) | FP16 / FP32 | **0.280 ms** |
 
-**Дедлайн**: 23:59 12 октября. Но очень советую сделать в ближайшую неделю. В целом в рамках курса будет много домашних заданий и будет тяжело.
+In the tiled FP32 kernel, each thread accumulates an 8 × 4 patch of output values. For the Tensor Core path, I pack the inputs into half precision. The Volta path uses `mma.sync` instructions and can split a 128 × 128 tile into four 64 × 64 tiles to keep more blocks busy near the end of a launch.
+
+## Speed and precision
+
+The [version in this branch](https://github.com/GPGPUCourse/GPGPUTasks2026/pull/405#issuecomment-6128087099) reached **61.37 TFLOP/s**. An [earlier experiment](https://github.com/GPGPUCourse/GPGPUTasks2026/pull/405#issuecomment-6127620133) reached **64.28 TFLOP/s**. Both figures use the median of ten runs. With FP16 inputs, the [comparison with the CPU](src/main_02_matrix_multiply.cpp) reported a median relative error of 0.000265 and a 99th percentile of 0.0169 for the current version.
+
+## Transposing a 512 MiB matrix
+
+The [transpose kernel](src/kernels/cu/matrix_02_transpose_coalesced_via_local_memory.cu) stages a 64 × 64 tile in shared memory. Giving each row one extra float changes how a column maps to the memory banks. Both global reads and writes can then run along contiguous rows. The [8,192 × 16,384 test](src/main_01_matrix_transpose.cpp) went from 189.39 ms to **1.43 ms**.
+
+## Run locally
+
+Use CMake 3.20+, Ninja, a C++17 compiler, GoogleTest, the Vulkan SDK with `glslc` and the CUDA Toolkit. Replace `86` with your GPU’s compute capability without the decimal point. See the [Linux dependencies](scripts/linux/).
+
+```sh
+git clone --single-branch --branch task03 https://github.com/Jigokuraku01/GPGPUTasks2026.git
+cd GPGPUTasks2026
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+  -DGPU_CUDA_SUPPORT=ON -DCMAKE_CUDA_ARCHITECTURES=86
+cmake --build build --parallel 2 --target main_matrix_transpose main_matrix_multiply
+./build/main_matrix_transpose 0
+./build/main_matrix_multiply 0
+```
+
+The last argument selects a device. Replace `0` with the index of your CUDA GPU. The Volta-specific path requires an SM 70 build with a toolkit that supports it. The example targets SM 86 and uses the WMMA fallback.
+
+---
+
+[← Mandelbrot](https://github.com/Jigokuraku01/GPGPUTasks2026/tree/task02) · [All projects](https://github.com/Jigokuraku01/GPGPUTasks2026#projects) · [Prefix scan →](https://github.com/Jigokuraku01/GPGPUTasks2026/tree/task04)
