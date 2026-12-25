@@ -1,33 +1,33 @@
-**English** · [Русский](README_RU.md) · [← GPU gallery](https://github.com/Jigokuraku01/GPGPUTasks2026#projects) · CUDA · [V100 benchmark](https://github.com/GPGPUCourse/GPGPUTasks2026/pull/672#issuecomment-6581913919)
+**Русский** · [English](README_EN.md) · [← Галерея GPU](https://github.com/Jigokuraku01/GPGPUTasks2026#графика) · [Код](https://github.com/Jigokuraku01/GPGPUTasks2026/tree/task06) · CUDA · [Замеры V100](https://github.com/GPGPUCourse/GPGPUTasks2026/pull/672#issuecomment-6581913919)
 
-# Parallel merge sort
+# Параллельная сортировка слиянием
 
-How do you merge two sorted arrays when thousands of threads are writing at once? I give each key its own thread. It searches the other array, computes its final position and writes there directly.
+Как слить две отсортированные последовательности, если тысячи потоков одновременно пишут в один массив? Я выделил каждому ключу отдельный поток CUDA. Он находит позицию ключа в соседней последовательности, вычисляет итоговый индекс и сразу записывает значение на своё место.
 
-![Left run 1, 4a, 7, 8 and right run 2, 4b, 5, 9 merge into 1, 2, 4a, 4b, 5, 7, 8, 9.](docs/images/merge.svg)
+![Последовательности 1, 4a, 7, 8 и 2, 4b, 5, 9 сливаются в 1, 2, 4a, 4b, 5, 7, 8, 9. Левая четвёрка остаётся перед правой.](docs/images/merge-ru.svg)
 
-*The letters track the two copies of 4. The kernel stores plain unsigned integers.*
+*Буквы помогают различить две четвёрки на схеме. В памяти GPU хранятся обычные беззнаковые целые числа.*
 
-## Why the two fours land in different slots
+## Почему две четвёрки попадают на разные места
 
-The [merge kernel](src/kernels/cu/merge_sort.cu#L19-L42) adds two ranks, the number of earlier keys in the current run and the number that come before this key in the other run. A binary search finds the second count.
+[Ядро слияния](src/kernels/cu/merge_sort.cu#L19-L42) считает, сколько ключей окажется перед текущим. Позиция ключа в своей последовательности уже известна. Остаётся двоичным поиском найти, сколько элементов из соседней последовательности нужно пропустить вперёд.
 
-| Key | Earlier in its own run | Earlier in the other run | Output index |
-| :--- | ---: | :--- | ---: |
-| **4a** from the left | 1 | Only 2 is strictly smaller | **2** |
-| **4b** from the right | 1 | Both 1 and 4a are smaller or equal | **3** |
+| Ключ | Предшественники в своей части | Предшественники в соседней части | Индекс в результате |
+| :--- | :--- | :--- | :--- |
+| **4a** слева | `1` | `2` | 1 + 1 = **2** |
+| **4b** справа | `2` | `1`, `4a` | 1 + 2 = **3** |
 
-A key from the left run uses `lower_bound` in the right run. A key from the right uses `upper_bound` in the left, so the left copy always comes first. The threads agree on an order without coordinating their writes.
+Для ключа слева поток считает строго меньшие значения справа (`lower_bound`). Для ключа справа он учитывает и равные значения слева (`upper_bound`). При совпадении ключей первым всегда идёт левый, и потоки могут записывать результаты независимо.
 
-## From pairs to 100 million keys
+## От пар к 100 миллионам ключей
 
-The [driver](src/main_merge_sort.cpp) starts with one key per run and doubles the run length after each pass. The kernel clips both ranges at the end of the array, so the final pair can be uneven.
+[Управляющий цикл](src/main_merge_sort.cpp) начинает с последовательностей длины один и удваивает их длину после каждого прохода. Ядро ограничивает обе последовательности концом массива, поэтому последняя пара может состоять из частей разной длины.
 
-On a Tesla V100, the median of ten runs was **76.29 ms**, or **1.31 billion keys/s**. Every output key was checked against `std::sort`. For another approach, see my [bitwise radix sort](https://github.com/Jigokuraku01/GPGPUTasks2026/tree/task05).
+На Tesla V100 медиана десяти запусков составила **76,29 мс на 100 млн ключей**, или **1,31 млрд ключей в секунду**. Каждый ключ я сверил с результатом `std::sort`. На том же объёме данных я испытал и [поразрядную сортировку](https://github.com/Jigokuraku01/GPGPUTasks2026/blob/task05/README.md).
 
-## Run locally
+## Запуск
 
-Use CMake 3.20+, Ninja, a C++17 compiler, GoogleTest, the Vulkan SDK with `glslc` and the CUDA Toolkit. Replace `86` with your GPU’s compute capability without the decimal point. See the [Linux dependencies](scripts/linux/).
+Для сборки нужны CMake 3.20 или новее, Ninja, компилятор C++17, GoogleTest, Vulkan SDK с `glslc` и CUDA Toolkit. [Скрипты для Linux](scripts/linux/) помогут установить зависимости. В параметре `CMAKE_CUDA_ARCHITECTURES` замените `86` на версию Compute Capability вашей видеокарты без точки.
 
 ```sh
 git clone --single-branch --branch task06 https://github.com/Jigokuraku01/GPGPUTasks2026.git
@@ -38,10 +38,10 @@ cmake --build build --parallel 2 --target main_merge_sort
 ./build/main_merge_sort 0
 ```
 
-The last argument selects a device. Replace `0` with the index of your CUDA GPU.
+Последний аргумент выбирает устройство CUDA. Замените `0` на индекс своей видеокарты.
 
 ---
 
-[← Radix sort](https://github.com/Jigokuraku01/GPGPUTasks2026/tree/task05) · [All projects](https://github.com/Jigokuraku01/GPGPUTasks2026#projects) · [Sparse matrices →](https://github.com/Jigokuraku01/GPGPUTasks2026/tree/task07)
+[← Поразрядная сортировка](https://github.com/Jigokuraku01/GPGPUTasks2026/blob/task05/README.md) · [Все проекты](https://github.com/Jigokuraku01/GPGPUTasks2026#графика) · [Разреженные матрицы →](https://github.com/Jigokuraku01/GPGPUTasks2026/blob/task07/README.md)
 
-[Original brief ↗](https://github.com/GPGPUCourse/GPGPUTasks2026/tree/task06)
+[Исходное задание ↗](https://github.com/GPGPUCourse/GPGPUTasks2026/tree/task06)
