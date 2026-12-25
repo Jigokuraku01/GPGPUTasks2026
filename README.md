@@ -1,4 +1,4 @@
-[← GPU gallery](https://github.com/Jigokuraku01/GPGPUTasks2026#projects) · GLSL · [Original brief ↗](https://github.com/GPGPUCourse/GPGPUTasks2026/tree/task09)
+**English** · [Русский](README_RU.md) · [← GPU gallery](https://github.com/Jigokuraku01/GPGPUTasks2026#projects) · GLSL
 
 # A waving character in GLSL
 
@@ -28,3 +28,5 @@ To inspect the blink, try setting `phase` in `sdEye` to `3.5`. The lid stays clo
 ---
 
 [← Ray tracing](https://github.com/Jigokuraku01/GPGPUTasks2026/tree/task08) · [All projects](https://github.com/Jigokuraku01/GPGPUTasks2026#projects) · [Rasterization →](https://github.com/Jigokuraku01/GPGPUTasks2026/tree/task10)
+
+[Original brief ↗](https://github.com/GPGPUCourse/GPGPUTasks2026/tree/task09)
