@@ -1,8 +1,8 @@
-[← GPU gallery](https://github.com/Jigokuraku01/GPGPUTasks2026#projects) · CUDA · [V100 benchmark](https://github.com/GPGPUCourse/GPGPUTasks2026/pull/870#issuecomment-7476493011) · [Original brief ↗](https://github.com/GPGPUCourse/GPGPUTasks2026/tree/task10)
+**English** · [Русский](README_RU.md) · [← GPU gallery](https://github.com/Jigokuraku01/GPGPUTasks2026#projects) · CUDA · [V100 benchmark](https://github.com/GPGPUCourse/GPGPUTasks2026/pull/870#issuecomment-7476493011)
 
 # A software rasterizer in CUDA
 
-I rasterized this courtyard in CUDA. Each pixel stores a visible surface normal as RGB. Follow the columns on the left to see the colors change as the surfaces turn away from the camera.
+My first CUDA rasterizer took **75.03 ms** per frame on San Miguel. After optimizing the pipeline I measured **9.07 ms** on the same Tesla V100. Each pixel stores a visible surface normal as RGB. Follow the columns on the left to see the colors change as the surfaces turn away from the camera.
 
 ![San Miguel courtyard. Columns, arches, a fountain and leaves are colored by surface orientation.](docs/images/san-miguel.webp)
 
@@ -23,6 +23,8 @@ The [packed representation](src/kernels/cu/rasterization_types.cuh) leaves 24 bi
 ![Powerplant normal buffer with fine girders and pipes](docs/images/powerplant.webp)
 
 *Powerplant · 12,759,246 triangles · 3,228 × 1,901 pixels.*
+
+## When the optimization pays off
 
 | Scene | [First working version](https://github.com/GPGPUCourse/GPGPUTasks2026/pull/870#issuecomment-7464937129) | [Final version](https://github.com/GPGPUCourse/GPGPUTasks2026/pull/870#issuecomment-7476493011) | Change |
 | :--- | ---: | ---: | ---: |
@@ -61,3 +63,5 @@ Gnome is bundled. For the large scenes, unpack [Powerplant](https://casual-effec
 ---
 
 [← GLSL animation](https://github.com/Jigokuraku01/GPGPUTasks2026/tree/task09) · [All projects](https://github.com/Jigokuraku01/GPGPUTasks2026#projects)
+
+[Original brief ↗](https://github.com/GPGPUCourse/GPGPUTasks2026/tree/task10)
