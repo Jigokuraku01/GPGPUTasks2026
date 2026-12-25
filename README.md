@@ -1,28 +1,28 @@
-**English** · [Русский](README_RU.md) · [← GPU gallery](https://github.com/Jigokuraku01/GPGPUTasks2026#projects) · CUDA · [V100 benchmark](https://github.com/GPGPUCourse/GPGPUTasks2026/pull/602#issuecomment-6425839581)
+**Русский** · [English](README_EN.md) · [← Галерея GPU](https://github.com/Jigokuraku01/GPGPUTasks2026#графика) · [Код](https://github.com/Jigokuraku01/GPGPUTasks2026/tree/task05) · CUDA · [Замеры V100](https://github.com/GPGPUCourse/GPGPUTasks2026/pull/602#issuecomment-6425839581)
 
-# Stable radix sort
+# Устойчивая поразрядная сортировка
 
-My CUDA radix sort orders **100 million unsigned keys in 64.18 ms**. Each pass looks at one bit, splits the keys into two groups and preserves their order within each group.
+Моя реализация на CUDA сортирует **100 млн беззнаковых 32-битных ключей за 64,18 мс** на Tesla V100. За один проход ядра распределяют ключи по значению одного бита. Внутри каждой из двух групп сохраняется исходный порядок.
 
-![First radix pass. Even keys 6, 4, 2, 0 move before odd keys 3, 1, 7, 5. Both groups retain their original order.](docs/images/radix.svg)
+![Первый проход переносит чётные ключи 6, 4, 2, 0 перед нечётными 3, 1, 7, 5. Порядок внутри групп сохраняется.](docs/images/radix-ru.svg)
 
-*Follow the 4 and the 2. The first pass leaves 4 before 2 because both have a zero in the low bit.*
+*Проследите за четвёркой и двойкой. У обеих в младшем бите стоит ноль, поэтому после первого прохода четвёрка по-прежнему идёт раньше двойки.*
 
-## How each key finds its destination
+## Как найти место для каждого ключа
 
-1. [Count](src/kernels/cu/radix_sort_01_local_counting.cu) the zeros and ones in the current bit for each block of 256 keys. Store all zero counts first, then all one counts.
-2. [Reduce the counts](src/kernels/cu/radix_sort_02_global_prefixes_scan_sum_reduction.cu) and [propagate the offsets](src/kernels/cu/radix_sort_03_global_prefixes_scan_accumulation.cu). An exclusive prefix scan gives each block a starting position for each group.
-3. [Scatter](src/kernels/cu/radix_sort_04_scatter.cu) to that starting position plus the key’s rank within its group. A warp ballot turns the bits into a mask. A population count tells each lane how many earlier lanes saw a one.
+1. **Подсчёт.** Для каждого блока из 256 ключей [первое ядро](src/kernels/cu/radix_sort_01_local_counting.cu) считает нули и единицы в выбранном разряде. В массив оно записывает сначала все счётчики нулей, затем все счётчики единиц.
+2. **Смещения.** Два ядра [суммируют счётчики попарно](src/kernels/cu/radix_sort_02_global_prefixes_scan_sum_reduction.cu) и [вычисляют смещения](src/kernels/cu/radix_sort_03_global_prefixes_scan_accumulation.cu). Сумма всех предыдущих счётчиков даёт начальную позицию группы в выходном массиве.
+3. **Перестановка.** [Последнее ядро](src/kernels/cu/radix_sort_04_scatter.cu) прибавляет к смещению номер ключа в своей группе внутри блока. Для этого поток собирает биты варпа в маску через `__ballot_sync`, считает предшествующие единицы через `__popc` и учитывает суммы предыдущих варпов.
 
-The [host loop](src/main_radix_sort.cpp) alternates two buffers for 32 passes, starting at the least significant bit. Stability preserves the ordering already established by the lower bits.
+[Цикл на CPU](src/main_radix_sort.cpp) запускает 32 прохода от младшего бита к старшему, чередуя два выходных буфера. Устойчивость каждого прохода сохраняет порядок, уже заданный младшими битами.
 
-## Result
+## Результат
 
-The Tesla V100 processed **1.56 billion keys/s** at the median of ten runs. The driver checks each output against `std::sort`. The [merge sort implementation](https://github.com/Jigokuraku01/GPGPUTasks2026/tree/task06) solves the same size problem by searching for each key’s rank in another sorted run.
+По медиане десяти запусков скорость составила **1,56 млрд ключей в секунду**. Программа сверяет каждый ключ с результатом `std::sort`. Для сравнения, в [сортировке слиянием](https://github.com/Jigokuraku01/GPGPUTasks2026/blob/task06/README.md) я определяю позицию каждого ключа двоичным поиском в соседней последовательности.
 
-## Run locally
+## Запуск
 
-Use CMake 3.20+, Ninja, a C++17 compiler, GoogleTest, the Vulkan SDK with `glslc` and the CUDA Toolkit. Replace `86` with your GPU’s compute capability without the decimal point. See the [Linux dependencies](scripts/linux/).
+Для сборки нужны CMake 3.20 или новее, Ninja, компилятор C++17, GoogleTest, Vulkan SDK с `glslc` и CUDA Toolkit. [Скрипты для Linux](scripts/linux/) помогут установить зависимости. В параметре `CMAKE_CUDA_ARCHITECTURES` замените `86` на версию Compute Capability вашей видеокарты без точки.
 
 ```sh
 git clone --single-branch --branch task05 https://github.com/Jigokuraku01/GPGPUTasks2026.git
@@ -33,10 +33,10 @@ cmake --build build --parallel 2 --target main_radix_sort
 ./build/main_radix_sort 0
 ```
 
-The last argument selects a device. Replace `0` with the index of your CUDA GPU.
+Последний аргумент выбирает устройство CUDA. Замените `0` на индекс своей видеокарты.
 
 ---
 
-[← Prefix scan](https://github.com/Jigokuraku01/GPGPUTasks2026/tree/task04) · [All projects](https://github.com/Jigokuraku01/GPGPUTasks2026#projects) · [Merge sort →](https://github.com/Jigokuraku01/GPGPUTasks2026/tree/task06)
+[← Префиксные суммы](https://github.com/Jigokuraku01/GPGPUTasks2026/blob/task04/README.md) · [Все проекты](https://github.com/Jigokuraku01/GPGPUTasks2026#графика) · [Сортировка слиянием →](https://github.com/Jigokuraku01/GPGPUTasks2026/blob/task06/README.md)
 
-[Original brief ↗](https://github.com/GPGPUCourse/GPGPUTasks2026/tree/task05)
+[Исходное задание ↗](https://github.com/GPGPUCourse/GPGPUTasks2026/tree/task05)
