@@ -1,4 +1,4 @@
-[← GPU gallery](https://github.com/Jigokuraku01/GPGPUTasks2026#projects) · CUDA · [V100 benchmark](https://github.com/GPGPUCourse/GPGPUTasks2026/pull/602#issuecomment-6425839581) · [Original brief ↗](https://github.com/GPGPUCourse/GPGPUTasks2026/tree/task05)
+**English** · [Русский](README_RU.md) · [← GPU gallery](https://github.com/Jigokuraku01/GPGPUTasks2026#projects) · CUDA · [V100 benchmark](https://github.com/GPGPUCourse/GPGPUTasks2026/pull/602#issuecomment-6425839581)
 
 # Stable radix sort
 
@@ -38,3 +38,5 @@ The last argument selects a device. Replace `0` with the index of your CUDA GPU.
 ---
 
 [← Prefix scan](https://github.com/Jigokuraku01/GPGPUTasks2026/tree/task04) · [All projects](https://github.com/Jigokuraku01/GPGPUTasks2026#projects) · [Merge sort →](https://github.com/Jigokuraku01/GPGPUTasks2026/tree/task06)
+
+[Original brief ↗](https://github.com/GPGPUCourse/GPGPUTasks2026/tree/task05)
