@@ -1,4 +1,4 @@
-[← GPU gallery](https://github.com/Jigokuraku01/GPGPUTasks2026#projects) · CUDA · [V100 benchmark](https://github.com/GPGPUCourse/GPGPUTasks2026/pull/672#issuecomment-6581913919) · [Original brief ↗](https://github.com/GPGPUCourse/GPGPUTasks2026/tree/task06)
+**English** · [Русский](README_RU.md) · [← GPU gallery](https://github.com/Jigokuraku01/GPGPUTasks2026#projects) · CUDA · [V100 benchmark](https://github.com/GPGPUCourse/GPGPUTasks2026/pull/672#issuecomment-6581913919)
 
 # Parallel merge sort
 
@@ -17,7 +17,7 @@ The [merge kernel](src/kernels/cu/merge_sort.cu#L19-L42) adds two ranks, the num
 | **4a** from the left | 1 | Only 2 is strictly smaller | **2** |
 | **4b** from the right | 1 | Both 1 and 4a are smaller or equal | **3** |
 
-Using a lower bound on the left and an upper bound on the right breaks ties consistently. The threads agree on an order without coordinating their writes.
+A key from the left run uses `lower_bound` in the right run. A key from the right uses `upper_bound` in the left, so the left copy always comes first. The threads agree on an order without coordinating their writes.
 
 ## From pairs to 100 million keys
 
@@ -43,3 +43,5 @@ The last argument selects a device. Replace `0` with the index of your CUDA GPU.
 ---
 
 [← Radix sort](https://github.com/Jigokuraku01/GPGPUTasks2026/tree/task05) · [All projects](https://github.com/Jigokuraku01/GPGPUTasks2026#projects) · [Sparse matrices →](https://github.com/Jigokuraku01/GPGPUTasks2026/tree/task07)
+
+[Original brief ↗](https://github.com/GPGPUCourse/GPGPUTasks2026/tree/task06)
