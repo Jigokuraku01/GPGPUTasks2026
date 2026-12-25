@@ -1,16 +1,45 @@
-В этом репозитории предложены задания для курса по вычислениям на видеокартах 2026.
+[← GPU gallery](https://github.com/Jigokuraku01/GPGPUTasks2026#projects) · CUDA · [V100 benchmark](https://github.com/GPGPUCourse/GPGPUTasks2026/pull/672#issuecomment-6581913919) · [Original brief ↗](https://github.com/GPGPUCourse/GPGPUTasks2026/tree/task06)
 
-[Остальные задания](https://github.com/GPGPUCourse/GPGPUTasks2026/).
+# Parallel merge sort
 
-# Задание 6. Merge sort (сортировка слиянием)
+How do you merge two sorted arrays when thousands of threads are writing at once? I give each key its own thread. It searches the other array, computes its final position and writes there directly.
 
-[![Build Status](https://github.com/GPGPUCourse/GPGPUTasks2026/actions/workflows/cmake.yml/badge.svg?branch=task06&event=push)](https://github.com/GPGPUCourse/GPGPUTasks2026/actions/workflows/cmake.yml)
+![Left run 1, 4a, 7, 8 and right run 2, 4b, 5, 9 merge into 1, 2, 4a, 4b, 5, 7, 8, 9.](docs/images/merge.svg)
 
-В этом задании вам предлагается выбрать API (OpenCL, CUDA или Vulkan) реализовать алгоритм сортировки слиянием (merge sort):
+*The letters track the two copies of 4. The kernel stores plain unsigned integers.*
 
-1) Алгоритм должен масштабироваться линейно от мощности видеокарты (т.е. хорошо ложиться на модель массового параллелизма)
-2) Например он может реализовывать идеи с лекции
-3) Или вы можете постараться сделать что-то более эффективное (например обеспечив меньшее суммарное количество чтений и записей VRAM)
-4) *(опциональное)* За дополнительные супер-пупер баллы ```престижа``` постарайтесь сделать что-то ДЕЙСТВИТЕЛЬНО БЫСТРОЕ - например двухуровневую иерархию, попробуйте ВЫРВАТЬСЯ ИЗ РАМОЧЕК ВОЗМОЖНОГО, за это вы получите баллы ```гипер-престижа``` (главное убедитесь что я вам в баллах при закрытии PR об этом не забыл - пишите в личку если что).
+## Why the two fours land in different slots
 
-**Дедлайн**: 23:59 2 ноября. Но очень советую сделать в ближайшую неделю. В целом в рамках курса будет много домашних заданий и будет тяжело.
+The [merge kernel](src/kernels/cu/merge_sort.cu#L19-L42) adds two ranks, the number of earlier keys in the current run and the number that come before this key in the other run. A binary search finds the second count.
+
+| Key | Earlier in its own run | Earlier in the other run | Output index |
+| :--- | ---: | :--- | ---: |
+| **4a** from the left | 1 | Only 2 is strictly smaller | **2** |
+| **4b** from the right | 1 | Both 1 and 4a are smaller or equal | **3** |
+
+Using a lower bound on the left and an upper bound on the right breaks ties consistently. The threads agree on an order without coordinating their writes.
+
+## From pairs to 100 million keys
+
+The [driver](src/main_merge_sort.cpp) starts with one key per run and doubles the run length after each pass. The kernel clips both ranges at the end of the array, so the final pair can be uneven.
+
+On a Tesla V100, the median of ten runs was **76.29 ms**, or **1.31 billion keys/s**. Every output key was checked against `std::sort`. For another approach, see my [bitwise radix sort](https://github.com/Jigokuraku01/GPGPUTasks2026/tree/task05).
+
+## Run locally
+
+Use CMake 3.20+, Ninja, a C++17 compiler, GoogleTest, the Vulkan SDK with `glslc` and the CUDA Toolkit. Replace `86` with your GPU’s compute capability without the decimal point. See the [Linux dependencies](scripts/linux/).
+
+```sh
+git clone --single-branch --branch task06 https://github.com/Jigokuraku01/GPGPUTasks2026.git
+cd GPGPUTasks2026
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+  -DGPU_CUDA_SUPPORT=ON -DCMAKE_CUDA_ARCHITECTURES=86
+cmake --build build --parallel 2 --target main_merge_sort
+./build/main_merge_sort 0
+```
+
+The last argument selects a device. Replace `0` with the index of your CUDA GPU.
+
+---
+
+[← Radix sort](https://github.com/Jigokuraku01/GPGPUTasks2026/tree/task05) · [All projects](https://github.com/Jigokuraku01/GPGPUTasks2026#projects) · [Sparse matrices →](https://github.com/Jigokuraku01/GPGPUTasks2026/tree/task07)
