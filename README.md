@@ -1,20 +1,24 @@
 # GPU computing and rendering
 
-**Andrei Kashenin** · [Graphics](#projects) · [Parallel algorithms](#parallel-algorithms) · [Benchmarks](#benchmarks) · [По-русски](COURSE_RU.md)
+**English** · [Русский](README_RU.md) · [Graphics](#projects) · [Parallel algorithms](#parallel-algorithms) · [Benchmarks](#benchmarks)
 
-I use CUDA, OpenCL and GLSL to draw scenes and study how algorithms map to GPU hardware. Open any image to explore the implementation, results and run instructions on its own branch.
+**Andrei Kashenin** · 11 projects in C++, CUDA, OpenCL and GLSL
+
+I use the GPU to render scenes with millions of triangles, sort 100 million keys and multiply matrices on Tensor Cores. Select a preview for the code, a walkthrough and instructions for running it.
 
 ## Projects
 
 [![The San Miguel courtyard with surface normals encoded as color](docs/images/san-miguel.webp)](https://github.com/Jigokuraku01/GPGPUTasks2026/tree/task10)
 
-[**CUDA rasterization**](https://github.com/Jigokuraku01/GPGPUTasks2026/tree/task10) · San Miguel · 9.98 million triangles in 9.07 ms · NVIDIA Tesla V100
+[**CUDA rasterization**](https://github.com/Jigokuraku01/GPGPUTasks2026/tree/task10) · San Miguel · 9.98 million triangles · NVIDIA Tesla V100
+
+I brought the median frame time down from **75.03 to 9.07 ms**. On the small Gnome mesh the first version was faster. [Compare all three scenes →](https://github.com/Jigokuraku01/GPGPUTasks2026/blob/task10/README.md#when-the-optimization-pays-off)
 
 <table>
   <tr>
     <td align="center" valign="top" width="33%">
       <a href="https://github.com/Jigokuraku01/GPGPUTasks2026/tree/task08"><img src="docs/images/ambient_occlusion.webp" alt="A Gnome mesh with soft shadows under its beard"><br><strong>Ray tracing</strong></a><br>
-      <sub>GPU-built BVH and ambient occlusion</sub>
+      <sub>GPU-built LBVH and ambient occlusion</sub>
     </td>
     <td align="center" valign="top" width="33%">
       <a href="https://github.com/Jigokuraku01/GPGPUTasks2026/tree/task09"><img src="docs/images/sdf.webp" alt="A green one-eyed character waves and blinks"><br><strong>A waving character</strong></a><br>
@@ -59,7 +63,7 @@ The two sorts below work on 100 million keys. One groups the keys by a single bi
     </td>
     <td align="center" valign="top" width="50%">
       <a href="https://github.com/Jigokuraku01/GPGPUTasks2026/tree/task01"><img src="docs/images/coalescing.svg" alt="Scattered and contiguous memory accesses"><br><strong>Memory coalescing</strong></a><br>
-      <sub>Matrix addition from 96.70 to 1.95 ms</sub>
+      <sub>Matrix addition · 96.70 → 1.95 ms</sub>
     </td>
   </tr>
 </table>
@@ -95,4 +99,4 @@ I measured the CUDA and OpenCL kernels on an **NVIDIA Tesla V100** through the C
 
 </details>
 
-The [CS Space course](https://github.com/GPGPUCourse/GPGPUTasks2026) provided the framework, scenes and test harnesses. [Original materials](https://github.com/Jigokuraku01/GPGPUTasks2026/blob/bca4d90808ef9100d82e0f758bf7171ce429f372/README.md) · [Lecture slides](slides/)
+The [CS Space course](https://github.com/GPGPUCourse/GPGPUTasks2026) provided the framework, scenes and test harnesses. [Original materials](https://github.com/Jigokuraku01/GPGPUTasks2026/blob/bca4d90808ef9100d82e0f758bf7171ce429f372/README.md) · [Lecture slides](slides/) · [Recorded lectures](https://www.youtube.com/watch?v=H0NVZ8k3wno&list=PLBD2NlYIwZ2d9Vii8OEKOJqdm74zOXZEY)

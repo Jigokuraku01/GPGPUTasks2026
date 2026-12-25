@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="400" viewBox="0 0 960 400" role="img">
+  <title>Платформы OpenCL и размеры строк кэша по данным двух устройств</title>
+  <rect width="960" height="400" rx="22" fill="#0e172b"/>
+  <g font-family="DejaVu Sans, Arial, sans-serif">
+    <text x="53" y="65" text-anchor="start" font-size="24" fill="#abbad2" font-weight="600">Платформа</text>
+    <text x="370" y="65" text-anchor="start" font-size="24" fill="#abbad2" font-weight="600">Устройство</text>
+    <text x="870" y="65" text-anchor="end" font-size="24" fill="#abbad2" font-weight="600">Строка кэша</text>
+    <rect x="45" y="96" rx="12" width="237" height="88" fill="#192945" stroke="none" stroke-width="2"/>
+    <text x="164" y="149" text-anchor="middle" font-size="25" fill="#f7faff" font-weight="600">Intel OpenCL</text>
+    <path d="M282 140 h70" stroke="#b3adff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="352" cy="140" r="5" fill="#b3adff"/>
+    <rect x="352" y="96" rx="12" width="355" height="88" fill="#192945" stroke="none" stroke-width="2"/>
+    <text x="381" y="149" text-anchor="start" font-size="24" fill="#f7faff" font-weight="600">Ryzen 7 6800HS</text>
+    <text x="684" y="149" text-anchor="end" font-size="22" fill="#b3adff" font-weight="600">CPU</text>
+    <path d="M707 140 h45" stroke="#b3adff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="752" y="97" rx="12" width="150" height="86" fill="#b3adff" stroke="none" stroke-width="2"/>
+    <text x="827" y="151" text-anchor="middle" font-size="32" fill="#0e172b" font-weight="600">64 Б</text>
+    <rect x="45" y="231" rx="12" width="237" height="88" fill="#192945" stroke="none" stroke-width="2"/>
+    <text x="164" y="284" text-anchor="middle" font-size="25" fill="#f7faff" font-weight="600">NVIDIA CUDA</text>
+    <path d="M282 275 h70" stroke="#74ebcd" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="352" cy="275" r="5" fill="#74ebcd"/>
+    <rect x="352" y="231" rx="12" width="355" height="88" fill="#192945" stroke="none" stroke-width="2"/>
+    <text x="381" y="284" text-anchor="start" font-size="24" fill="#f7faff" font-weight="600">RTX 3050 Laptop</text>
+    <text x="684" y="284" text-anchor="end" font-size="22" fill="#74ebcd" font-weight="600">GPU</text>
+    <path d="M707 275 h45" stroke="#74ebcd" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="752" y="232" rx="12" width="150" height="86" fill="#74ebcd" stroke="none" stroke-width="2"/>
+    <text x="827" y="286" text-anchor="middle" font-size="32" fill="#0e172b" font-weight="600">128 Б</text>
+  </g>
+</svg>
