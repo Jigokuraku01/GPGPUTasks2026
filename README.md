@@ -1,32 +1,32 @@
-**English** · [Русский](README_RU.md) · [← GPU gallery](https://github.com/Jigokuraku01/GPGPUTasks2026#projects) · OpenCL
+**Русский** · [English](README_EN.md) · [← Галерея GPU](https://github.com/Jigokuraku01/GPGPUTasks2026#графика) · [Код](https://github.com/Jigokuraku01/GPGPUTasks2026/tree/task00) · OpenCL
 
-# OpenCL device explorer
+# Устройства OpenCL на одном ноутбуке
 
-Two OpenCL platforms on one laptop reported different cache line sizes, memory limits and language versions. I wrote a C++ command-line tool to see what a kernel can use on each device before choosing where to run it.
+Почему OpenCL от Intel видит процессор AMD? Чтобы разобраться, какие устройства доступны на моём ноутбуке и какие ядра на них можно запустить, я написал консольную утилиту на C++. Она показывает, сколько памяти доступно каждому устройству, с какой версией OpenCL C оно работает и какие операции поддерживает.
 
-![Intel OpenCL reports a 64-byte cache line on a Ryzen CPU. NVIDIA CUDA reports 128 bytes on an RTX 3050 GPU.](docs/images/devices.svg)
+![На процессоре Ryzen платформа Intel OpenCL сообщает о строке кэша в 64 байта, на видеокарте RTX 3050 платформа NVIDIA CUDA — в 128 байт.](docs/images/devices-ru.svg)
 
-## One machine, two runtimes
+## Две платформы, два устройства
 
-This is a local run of `enumDevices`. The platform name identifies the OpenCL implementation. The device name identifies the processor. That distinction explains why the Intel runtime lists an AMD CPU.
+Название платформы указывает, чью реализацию OpenCL использует программа. Название устройства показывает, какой процессор выполнит вычисления. На моём ноутбуке реализация Intel работает с AMD Ryzen, а реализация NVIDIA — с GeForce RTX 3050.
 
-| Reported property | Ryzen 7 6800HS | GeForce RTX 3050 Laptop |
+| Что показала утилита `enumDevices` | Ryzen 7 6800HS | GeForce RTX 3050 Laptop |
 | :--- | ---: | ---: |
-| Device type | CPU | GPU |
-| Global memory | 14,724 MiB | 3,790 MiB |
-| Cache line | 64 bytes | 128 bytes |
-| OpenCL C | 3.1 | 1.2 |
-| Compiler available | Yes | Yes |
+| Тип устройства | CPU | GPU |
+| Глобальная память | 14 724 МиБ | 3 790 МиБ |
+| Размер строки кэша | 64 байта | 128 байт |
+| Версия OpenCL C | 3.1 | 1.2 |
+| Доступен компилятор | Да | Да |
 
-## Reading a device
+## Как получить свойства устройства
 
-In [`main.cpp`](src/main.cpp), I enumerate devices of all types under each platform. For every property, I call `clGetDeviceInfo` once to get the byte count, allocate a buffer of that size, then call it again for the value. The same query handles a short integer property and a long list of extension names.
+В [`main.cpp`](src/main.cpp) я перебираю все устройства каждой платформы. Для каждого свойства дважды вызываю `clGetDeviceInfo`. Сначала узнаю размер ответа в байтах и выделяю буфер нужной длины. Затем получаю само значение. Так можно прочитать и одно число, и длинный список расширений.
 
-For double precision, a single yes or no hides useful information. I decode the bits in `CL_DEVICE_DOUBLE_FP_CONFIG` to show which rounding modes, denormalized values and fused multiply-add operations the runtime supports.
+Для вычислений двойной точности полезно знать, какие именно операции поддерживает устройство. Я разбираю битовую маску `CL_DEVICE_DOUBLE_FP_CONFIG` и вывожу доступные режимы округления, поддержку денормализованных чисел и совмещённого умножения со сложением (FMA).
 
-## Run locally
+## Запуск
 
-Use a C++17 compiler, CMake, Ninja and an installed OpenCL runtime. The repository includes the OpenCL headers and loader.
+Понадобятся компилятор с поддержкой C++17, CMake, Ninja и установленная среда выполнения OpenCL. Заголовочные файлы и загрузчик OpenCL уже есть в репозитории.
 
 ```sh
 git clone --single-branch --branch task00 https://github.com/Jigokuraku01/GPGPUTasks2026.git
@@ -38,6 +38,6 @@ cmake --build build --parallel 2 --target enumDevices
 
 ---
 
-[All projects](https://github.com/Jigokuraku01/GPGPUTasks2026#projects) · [Matrix addition →](https://github.com/Jigokuraku01/GPGPUTasks2026/tree/task01)
+[Все проекты](https://github.com/Jigokuraku01/GPGPUTasks2026#графика) · [Сложение матриц →](https://github.com/Jigokuraku01/GPGPUTasks2026/blob/task01/README.md)
 
-[Original brief ↗](https://github.com/GPGPUCourse/GPGPUTasks2026/tree/task00)
+[Исходное задание ↗](https://github.com/GPGPUCourse/GPGPUTasks2026/tree/task00)
