@@ -1,4 +1,4 @@
-[← GPU gallery](https://github.com/Jigokuraku01/GPGPUTasks2026#projects) · CUDA · [V100 benchmark](https://github.com/GPGPUCourse/GPGPUTasks2026/pull/808#issuecomment-7085823559) · [Original brief ↗](https://github.com/GPGPUCourse/GPGPUTasks2026/tree/task08)
+**English** · [Русский](README_RU.md) · [← GPU gallery](https://github.com/Jigokuraku01/GPGPUTasks2026#projects) · CUDA · [V100 benchmark](https://github.com/GPGPUCourse/GPGPUTasks2026/pull/808#issuecomment-7085823559)
 
 # Ray tracing with a GPU-built BVH
 
@@ -50,3 +50,5 @@ Gnome is bundled. For the large scenes, unpack [Powerplant](https://casual-effec
 ---
 
 [← Sparse matrices](https://github.com/Jigokuraku01/GPGPUTasks2026/tree/task07) · [All projects](https://github.com/Jigokuraku01/GPGPUTasks2026#projects) · [GLSL animation →](https://github.com/Jigokuraku01/GPGPUTasks2026/tree/task09)
+
+[Original brief ↗](https://github.com/GPGPUCourse/GPGPUTasks2026/tree/task08)
