@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="400" viewBox="0 0 960 400" role="img">
+  <title>CSR matrix-vector throughput on five row-length distributions, Tesla V100. Bars share a zero baseline.</title>
+  <rect width="960" height="400" rx="22" fill="#0e172b"/>
+  <g font-family="DejaVu Sans, Arial, sans-serif">
+    <text x="47" y="53" text-anchor="start" font-size="25" fill="#abbad2" font-weight="600">Nonzeros per row</text>
+    <text x="907" y="53" text-anchor="end" font-size="25" fill="#abbad2" font-weight="600">Billion nonzeros / s</text>
+    <text x="49" y="108" text-anchor="start" font-size="26" fill="#f7faff" font-weight="600">32</text>
+    <rect x="238" y="84" rx="6" width="544" height="30" fill="#192945" stroke="none" stroke-width="2"/>
+    <rect x="238" y="84" rx="6" width="455" height="30" fill="#74ebcd" stroke="none" stroke-width="2"/>
+    <text x="908" y="108" text-anchor="end" font-size="26" fill="#74ebcd" font-weight="600">50.17</text>
+    <text x="49" y="167" text-anchor="start" font-size="26" fill="#f7faff" font-weight="600">128</text>
+    <rect x="238" y="143" rx="6" width="544" height="30" fill="#192945" stroke="none" stroke-width="2"/>
+    <rect x="238" y="143" rx="6" width="499" height="30" fill="#74ebcd" stroke="none" stroke-width="2"/>
+    <text x="908" y="167" text-anchor="end" font-size="26" fill="#74ebcd" font-weight="600">55.00</text>
+    <text x="49" y="226" text-anchor="start" font-size="26" fill="#f7faff" font-weight="600">1–32</text>
+    <rect x="238" y="202" rx="6" width="544" height="30" fill="#192945" stroke="none" stroke-width="2"/>
+    <rect x="238" y="202" rx="6" width="359" height="30" fill="#b3adff" stroke="none" stroke-width="2"/>
+    <text x="908" y="226" text-anchor="end" font-size="26" fill="#b3adff" font-weight="600">39.59</text>
+    <text x="49" y="285" text-anchor="start" font-size="26" fill="#f7faff" font-weight="600">1–128</text>
+    <rect x="238" y="261" rx="6" width="544" height="30" fill="#192945" stroke="none" stroke-width="2"/>
+    <rect x="238" y="261" rx="6" width="457" height="30" fill="#b3adff" stroke="none" stroke-width="2"/>
+    <text x="908" y="285" text-anchor="end" font-size="26" fill="#b3adff" font-weight="600">50.38</text>
+    <text x="49" y="344" text-anchor="start" font-size="26" fill="#f7faff" font-weight="600">32–128</text>
+    <rect x="238" y="320" rx="6" width="544" height="30" fill="#192945" stroke="none" stroke-width="2"/>
+    <rect x="238" y="320" rx="6" width="459" height="30" fill="#b3adff" stroke="none" stroke-width="2"/>
+    <text x="908" y="344" text-anchor="end" font-size="26" fill="#b3adff" font-weight="600">50.65</text>
+  </g>
+</svg>
