@@ -1,80 +1,103 @@
-# Вычисления и графика на GPU
+![Вычисления на видеокартах · 11 проектов на C++, CUDA, OpenCL и GLSL. Гном с обложки показан с затенением и с треугольной сеткой.](docs/images/cover-ru.png)
 
-[English](README.md) · **Русский** · [Графика](#графика) · [Параллельные алгоритмы](#параллельные-алгоритмы) · [Замеры](#результаты)
+<p align="center">
+  <a href="#графика"><strong>Графика</strong></a> ·
+  <a href="#параллельные-алгоритмы"><strong>Алгоритмы</strong></a> ·
+  <a href="#результаты"><strong>Замеры</strong></a> ·
+  <a href="#быстрый-запуск"><strong>Быстрый запуск</strong></a> ·
+  <a href="README.md"><strong>English</strong></a>
+</p>
 
-**Андрей Кашенин** · 11 проектов на C++, CUDA, OpenCL и GLSL
-
-На GPU я отрисовывал сцены из миллионов треугольников, сортировал 100 млн ключей и умножал матрицы на Tensor Cores. Нажмите на изображение, чтобы открыть разбор алгоритма, код и инструкцию по запуску.
+**Андрей Кашенин** · Мои проекты по [курсу CS Space](https://csspace.io/course/2026fall-gpu). Нажмите на изображение, чтобы открыть разбор, исходники и инструкцию по запуску.
 
 ## Графика
 
-[![Двор San Miguel. Цвет каждой поверхности показывает направление нормали](docs/images/san-miguel.webp)](https://github.com/Jigokuraku01/GPGPUTasks2026/blob/task10/README_RU.md)
-
-[**Растеризация на CUDA**](https://github.com/Jigokuraku01/GPGPUTasks2026/blob/task10/README_RU.md) · San Miguel · 9,98 млн треугольников · NVIDIA Tesla V100
-
-Мне удалось сократить медианное время кадра с **75,03 до 9,07 мс**. На маленькой модели Gnome первая версия оказалась быстрее. [Сравнить все три сцены →](https://github.com/Jigokuraku01/GPGPUTasks2026/blob/task10/README_RU.md#когда-оптимизация-окупается)
+У гнома на обложке **764 треугольника**. Я отрисовал его двумя способами на CUDA. Слева цвет показывает направление нормали к грани. В центре видно, как борода заслоняет свет.
 
 <table>
   <tr>
     <td align="center" valign="top" width="33%">
-      <a href="https://github.com/Jigokuraku01/GPGPUTasks2026/blob/task08/README_RU.md"><img src="docs/images/ambient_occlusion.webp" alt="Модель гнома с мягкими тенями под бородой"><br><strong>Трассировка лучей</strong></a><br>
-      <sub>Построение LBVH и расчёт затенения на GPU</sub>
+      <a href="https://github.com/Jigokuraku01/GPGPUTasks2026/blob/task10/README_RU.md"><img src="docs/images/gnome.webp" alt="Цвет каждой грани гнома передаёт направление нормали"><br><strong>10 · Растеризация</strong></a><br>
+      <sub>Один блок CUDA на тайл 16 × 16</sub>
     </td>
     <td align="center" valign="top" width="33%">
-      <a href="https://github.com/Jigokuraku01/GPGPUTasks2026/blob/task09/README_RU.md"><img src="docs/images/sdf.webp" alt="Зелёный одноглазый персонаж машет рукой и моргает"><br><strong>Персонаж на GLSL</strong></a><br>
-      <sub>Вся сцена в одном шейдере</sub>
+      <a href="https://github.com/Jigokuraku01/GPGPUTasks2026/blob/task08/README_RU.md"><img src="docs/images/ambient_occlusion.webp" alt="Трассировка лучей показывает тень под бородой гнома"><br><strong>08 · Трассировка лучей</strong></a><br>
+      <sub>LBVH и затенение на GPU</sub>
     </td>
     <td align="center" valign="top" width="33%">
-      <a href="https://github.com/Jigokuraku01/GPGPUTasks2026/blob/task02/README_RU.md"><img src="docs/images/mandelbrot.webp" alt="Золотые спирали на границе множества Мандельброта"><br><strong>Множество Мандельброта</strong></a><br>
-      <sub>Один поток OpenCL на пиксель</sub>
+      <a href="https://github.com/Jigokuraku01/GPGPUTasks2026/blob/task09/README_RU.md"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/images/sdf-still.png"><img src="docs/images/sdf.webp" alt="Зелёный персонаж машет рукой и моргает"></picture><br><strong>09 · Персонаж на GLSL</strong></a><br>
+      <sub>Один шейдер без текстур</sub>
     </td>
   </tr>
 </table>
 
+На модели Gnome первая версия растеризатора работала быстрее. На сцене **San Miguel** из 9,98 млн треугольников я сократил медианное время кадра с **75,03 до 9,07 мс** на Tesla V100. [Сравнить все три сцены →](https://github.com/Jigokuraku01/GPGPUTasks2026/blob/task10/README_RU.md#когда-оптимизация-окупается)
+
+[![Двор San Miguel. Цвет каждой поверхности показывает направление нормали](docs/images/san-miguel.webp)](https://github.com/Jigokuraku01/GPGPUTasks2026/blob/task10/README_RU.md)
+
 ## Параллельные алгоритмы
+
+<table>
+  <tr>
+    <td align="center" width="36%">
+      <a href="https://github.com/Jigokuraku01/GPGPUTasks2026/blob/task02/README_RU.md"><img src="docs/images/mandelbrot.webp" alt="Золотые спирали на границе множества Мандельброта"></a>
+    </td>
+    <td>
+      <a href="https://github.com/Jigokuraku01/GPGPUTasks2026/blob/task02/README_RU.md"><strong>02 · Множество Мандельброта</strong></a>
+      <p>Каждый поток OpenCL обрабатывает один пиксель независимо от остальных. На Tesla V100 расчёт кадра 2 048 × 2 048 занял <strong>0,928 мс</strong>.</p>
+      <p>В той же ветке я суммировал 100 млн чисел. Когда я разбил работу на группы по 256 потоков, время сократилось с 2,270 до <strong>0,512 мс</strong>.</p>
+    </td>
+  </tr>
+</table>
 
 Обе сортировки работают со 100 млн ключей. Первая группирует их по одному биту, вторая ищет позицию каждого ключа в соседней отсортированной последовательности.
 
 <table>
   <tr>
     <td align="center" valign="top" width="50%">
-      <a href="https://github.com/Jigokuraku01/GPGPUTasks2026/blob/task05/README_RU.md"><img src="docs/images/radix-ru.svg" alt="Разделение на чётные и нечётные ключи"><br><strong>Поразрядная сортировка</strong></a><br>
+      <a href="https://github.com/Jigokuraku01/GPGPUTasks2026/blob/task05/README_RU.md"><img src="docs/images/radix-ru.svg" alt="Разделение на чётные и нечётные ключи"><br><strong>05 · Поразрядная сортировка</strong></a><br>
       <sub>Стабильная перестановка по одному биту</sub>
     </td>
     <td align="center" valign="top" width="50%">
-      <a href="https://github.com/Jigokuraku01/GPGPUTasks2026/blob/task06/README_RU.md"><img src="docs/images/merge-ru.svg" alt="Слияние двух отсортированных последовательностей"><br><strong>Сортировка слиянием</strong></a><br>
+      <a href="https://github.com/Jigokuraku01/GPGPUTasks2026/blob/task06/README_RU.md"><img src="docs/images/merge-ru.svg" alt="Слияние двух отсортированных последовательностей"><br><strong>06 · Сортировка слиянием</strong></a><br>
       <sub>Двоичный поиск позиции для каждого ключа</sub>
     </td>
   </tr>
   <tr>
     <td align="center" valign="top" width="50%">
-      <a href="https://github.com/Jigokuraku01/GPGPUTasks2026/blob/task04/README_RU.md"><img src="docs/images/prefix-scan-ru.svg" alt="Перенос суммы из первого тайла во второй"><br><strong>Префиксные суммы</strong></a><br>
+      <a href="https://github.com/Jigokuraku01/GPGPUTasks2026/blob/task04/README_RU.md"><img src="docs/images/prefix-scan-ru.svg" alt="Перенос суммы из первого тайла во второй"><br><strong>04 · Префиксные суммы</strong></a><br>
       <sub>100 млн частичных сумм за 1,001 мс</sub>
     </td>
     <td align="center" valign="top" width="50%">
-      <a href="https://github.com/Jigokuraku01/GPGPUTasks2026/blob/task07/README_RU.md"><img src="docs/images/sparse-ru.svg" alt="Скорость обработки строк разной длины"><br><strong>Разреженные матрицы</strong></a><br>
+      <a href="https://github.com/Jigokuraku01/GPGPUTasks2026/blob/task07/README_RU.md"><img src="docs/images/sparse-ru.svg" alt="Скорость обработки строк разной длины"><br><strong>07 · Разреженные матрицы</strong></a><br>
       <sub>Один варп на строку, пять распределений</sub>
     </td>
   </tr>
   <tr>
     <td align="center" valign="top" width="50%">
-      <a href="https://github.com/Jigokuraku01/GPGPUTasks2026/blob/task03/README_RU.md"><img src="docs/images/tensor-cores-ru.svg" alt="Строка и столбец определяют элемент произведения матриц"><br><strong>Умножение на Tensor Cores</strong></a><br>
+      <a href="https://github.com/Jigokuraku01/GPGPUTasks2026/blob/task03/README_RU.md"><img src="docs/images/tensor-cores-ru.svg" alt="Строка и столбец определяют элемент произведения матриц"><br><strong>03 · Умножение на Tensor Cores</strong></a><br>
       <sub>61,37 TFLOP/s с накоплением в FP32</sub>
     </td>
     <td align="center" valign="top" width="50%">
-      <a href="https://github.com/Jigokuraku01/GPGPUTasks2026/blob/task01/README_RU.md"><img src="docs/images/coalescing-ru.svg" alt="Разрозненные и последовательные обращения к памяти"><br><strong>Доступ к памяти</strong></a><br>
+      <a href="https://github.com/Jigokuraku01/GPGPUTasks2026/blob/task01/README_RU.md"><img src="docs/images/coalescing-ru.svg" alt="Разрозненные и последовательные обращения к памяти"><br><strong>01 · Доступ к памяти</strong></a><br>
       <sub>Сложение матриц · 96,70 → 1,95 мс</sub>
     </td>
   </tr>
 </table>
 
-### [Устройства OpenCL](https://github.com/Jigokuraku01/GPGPUTasks2026/blob/task00/README_RU.md)
+### [00 · Устройства OpenCL](https://github.com/Jigokuraku01/GPGPUTasks2026/blob/task00/README_RU.md)
 
 Процессор и видеокарта на моём ноутбуке поддерживают разные версии OpenCL C. Я написал утилиту на C++, которая находит устройства, показывает размер строки кэша и доступные возможности каждого из них.
 
 <p align="center">
   <a href="https://github.com/Jigokuraku01/GPGPUTasks2026/blob/task00/README_RU.md"><img width="680" src="docs/images/devices-ru.svg" alt="Две платформы со строками кэша 64 и 128 байт"></a>
 </p>
+
+## Быстрый запуск
+
+**В браузере.** Скопируйте [код шейдера](https://github.com/Jigokuraku01/GPGPUTasks2026/blob/task09/src/sdf_main.glsl) во вкладку **Image** в [Shadertoy](https://www.shadertoy.com/new) и нажмите **Play**. Через 3,5 секунды персонаж моргнёт. [Как остановить моргание и оставить руку в движении →](https://github.com/Jigokuraku01/GPGPUTasks2026/blob/task09/README_RU.md#запуск-в-браузере)
+
+**В терминале.** Начните с [поиска устройств OpenCL](https://github.com/Jigokuraku01/GPGPUTasks2026/blob/task00/README_RU.md#запуск) или [префиксных сумм на CUDA](https://github.com/Jigokuraku01/GPGPUTasks2026/blob/task04/README_RU.md#запуск). Команды в этих разделах клонируют нужную ветку.
 
 ## Результаты
 
@@ -100,3 +123,5 @@
 </details>
 
 Мои решения основаны на [материалах курса CS Space](https://github.com/GPGPUCourse/GPGPUTasks2026) и используют его тесты и сцены. [Исходная страница курса](https://github.com/Jigokuraku01/GPGPUTasks2026/blob/bca4d90808ef9100d82e0f758bf7171ce429f372/README.md) · [Слайды](slides/) · [Записи лекций](https://www.youtube.com/watch?v=H0NVZ8k3wno&list=PLBD2NlYIwZ2d9Vii8OEKOJqdm74zOXZEY)
+
+На обложке — стилизация [модели Gnome](https://github.com/Jigokuraku01/GPGPUTasks2026/blob/task08/data/gnome/gnome.ply) из курса.
