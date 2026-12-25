@@ -1,4 +1,4 @@
-[← GPU gallery](https://github.com/Jigokuraku01/GPGPUTasks2026#projects) · OpenCL · [Original brief ↗](https://github.com/GPGPUCourse/GPGPUTasks2026/tree/task00)
+**English** · [Русский](README_RU.md) · [← GPU gallery](https://github.com/Jigokuraku01/GPGPUTasks2026#projects) · OpenCL
 
 # OpenCL device explorer
 
@@ -36,8 +36,8 @@ cmake --build build --parallel 2 --target enumDevices
 ./build/enumDevices
 ```
 
-
-
 ---
 
 [All projects](https://github.com/Jigokuraku01/GPGPUTasks2026#projects) · [Matrix addition →](https://github.com/Jigokuraku01/GPGPUTasks2026/tree/task01)
+
+[Original brief ↗](https://github.com/GPGPUCourse/GPGPUTasks2026/tree/task00)
