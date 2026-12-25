@@ -1,26 +1,30 @@
-В этом репозитории предложены задания для курса по вычислениям на видеокартах 2026.
+[← GPU gallery](https://github.com/Jigokuraku01/GPGPUTasks2026#projects) · GLSL · [Original brief ↗](https://github.com/GPGPUCourse/GPGPUTasks2026/tree/task09)
 
-[Остальные задания](https://github.com/GPGPUCourse/GPGPUTasks2026/).
+# A waving character in GLSL
 
-# Задание 9. SDF
+A small green character waves, looks around and blinks. I built the body and eye from signed distance fields in [one fragment shader](src/sdf_main.glsl). Moving a joint means changing the coordinates at which the shader evaluates a shape.
 
-![Lilmonster](.figures/green_big_eyed_sdf_example.gif)
+<p align="center">
+  <a href="src/sdf_main.glsl"><img src="docs/images/sdf.webp" width="480" alt="A green one-eyed character waves on a red floor, moves its pupil and blinks"></a>
+</p>
 
-1. Откройте страницу [Shadertoy](https://www.shadertoy.com/new).
-2. Скопируйте заготовку, предоставленную в файле ```src/sdf_main.glsl``` в блок с кодом, скомпилируйте, проверьте что появилась простая сцена со сферой и плоскостью
-3. Реализуйте пропущенные ```TODO``` блоки кода, чтобы получить изображение монстрика похожего на пример выше
-4. Если чувствуется вдохновение, то можно добавить какие-то дополнительные элементы, например, научить монстрика моргать, добавить ему пасть, зубки, сделать более интересный задний фон и тд.
-5. Как источник всяких технических улучшений и вдохновения супер удобно использовать сайт [Inigo Quilez](https://iquilezles.org/articles/)
+*4.2 seconds from the shader. Watch the eyelid close around 3.5 seconds.*
 
-Pull request
-============
+## How the character moves
 
-0. Сделать fork проекта
-1. Выполнить задание (см. выше)
-2. В файле ```src/sdf_main.glsl``` должен быть ваш финальный код (в случае если у вас их несколько - создайте еще файлы рядом, например ```buffer_a.glsl``` и т.п.)
-3. Отправить **Pull-request** с названием ```Task09 <Имя> <Фамилия> <Аффиляция>```
-4. В PR должно быть вставлен **скриншот** (если анимация - то **видео**) с результатом
+- **Shape.** In [`sdBody`](src/sdf_main.glsl#L35-L72), I stretch spheres along the vertical axis to form the torso and arms. A [smooth union](src/sdf_main.glsl#L27-L33) blends the shoulders and feet into the body.
+- **Wave.** I shift the sample point to the shoulder, rotate its coordinates in the XY plane, then evaluate the arm. The angle follows a cosine with pauses between groups of waves.
+- **Gaze.** In [`sdEye`](src/sdf_main.glsl#L74-L110), the iris and pupil share one time-dependent offset. Their horizontal and vertical motions use different frequencies.
+- **Blink.** A moving plane cuts across the eye once every four seconds. The skin color takes over above that plane.
 
-За задание можно получить ```7 баллов``` + **ПРИЗОВЫЕ** (на субъективный художественный вкус жюри).
+The [ray marcher](src/sdf_main.glsl#L152-L172) uses the distance to the scene to advance each ray. The existing rendering code handles lighting, highlights and the shadow on the floor.
 
-**Дедлайн**: 23:59 30 ноября (понедельник).
+## Try it in a browser
+
+Copy [`sdf_main.glsl`](src/sdf_main.glsl) into the **Image** tab of [Shadertoy](https://www.shadertoy.com/new) and press Play. The shader uses `iTime` and `iResolution` and needs no texture inputs.
+
+To inspect the blink, try setting `phase` in `sdEye` to `3.5`. The lid stays closed while the arm keeps moving.
+
+---
+
+[← Ray tracing](https://github.com/Jigokuraku01/GPGPUTasks2026/tree/task08) · [All projects](https://github.com/Jigokuraku01/GPGPUTasks2026#projects) · [Rasterization →](https://github.com/Jigokuraku01/GPGPUTasks2026/tree/task10)
