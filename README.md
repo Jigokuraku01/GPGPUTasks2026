@@ -1,32 +1,32 @@
-**English** · [Русский](README_RU.md) · [← GPU gallery](https://github.com/Jigokuraku01/GPGPUTasks2026#projects) · GLSL
+**Русский** · [English](README_EN.md) · [← Галерея GPU](https://github.com/Jigokuraku01/GPGPUTasks2026#графика) · [Код](https://github.com/Jigokuraku01/GPGPUTasks2026/tree/task09) · GLSL
 
-# A waving character in GLSL
+# Анимация персонажа в одном шейдере GLSL
 
-A small green character waves, looks around and blinks. I built the body and eye from signed distance fields in [one fragment shader](src/sdf_main.glsl). Moving a joint means changing the coordinates at which the shader evaluates a shape.
+Персонаж машет рукой, переводит взгляд и моргает. Я собрал тело и глаз из полей расстояний со знаком (SDF) в [одном фрагментном шейдере](src/sdf_main.glsl). Чтобы поднять руку, достаточно повернуть систему координат, в которой шейдер вычисляет расстояние до руки.
 
 <p align="center">
-  <a href="src/sdf_main.glsl"><img src="docs/images/sdf.webp" width="480" alt="A green one-eyed character waves on a red floor, moves its pupil and blinks"></a>
+  <a href="src/sdf_main.glsl"><img src="docs/images/sdf.webp" width="480" alt="Зелёный одноглазый персонаж на красном полу машет рукой, двигает зрачком и моргает"></a>
 </p>
 
-*4.2 seconds from the shader. Watch the eyelid close around 3.5 seconds.*
+*Фрагмент длится 4,2 секунды. На отметке 3,5 секунды веко полностью закрывает глаз.*
 
-## How the character moves
+## Как оживает персонаж
 
-- **Shape.** In [`sdBody`](src/sdf_main.glsl#L35-L72), I stretch spheres along the vertical axis to form the torso and arms. A [smooth union](src/sdf_main.glsl#L27-L33) blends the shoulders and feet into the body.
-- **Wave.** I shift the sample point to the shoulder, rotate its coordinates in the XY plane, then evaluate the arm. The angle follows a cosine with pauses between groups of waves.
-- **Gaze.** In [`sdEye`](src/sdf_main.glsl#L74-L110), the iris and pupil share one time-dependent offset. Their horizontal and vertical motions use different frequencies.
-- **Blink.** A moving plane cuts across the eye once every four seconds. The skin color takes over above that plane.
+- **Силуэт.** В [`sdBody`](src/sdf_main.glsl#L35-L72) я вытянул сферы по вертикали, чтобы получить туловище и руки. [Плавное объединение](src/sdf_main.glsl#L27-L33) сглаживает стыки у плеч и ступней.
+- **Взмах.** Переношу начало координат к плечу, поворачиваю точку в плоскости XY и вычисляю расстояние до руки. Угол меняется по косинусоиде с паузами между сериями взмахов.
+- **Взгляд.** В [`sdEye`](src/sdf_main.glsl#L74-L110) зрачок и радужная оболочка смещаются вместе. По горизонтали и вертикали взгляд движется с разной частотой.
+- **Моргание.** Раз в четыре секунды плоскость века опускается и поднимается. Выше неё шейдер подставляет цвет кожи.
 
-The [ray marcher](src/sdf_main.glsl#L152-L172) uses the distance to the scene to advance each ray. The existing rendering code handles lighting, highlights and the shadow on the floor.
+В [алгоритме ray marching](src/sdf_main.glsl#L152-L172) расстояние до сцены задаёт длину следующего шага вдоль луча. Для освещения, бликов и тени на полу я использовал готовую часть рендерера из курса.
 
-## Try it in a browser
+## Запуск в браузере
 
-Copy [`sdf_main.glsl`](src/sdf_main.glsl) into the **Image** tab of [Shadertoy](https://www.shadertoy.com/new) and press Play. The shader uses `iTime` and `iResolution` and needs no texture inputs.
+Скопируйте [`sdf_main.glsl`](src/sdf_main.glsl) на вкладку **Image** в [Shadertoy](https://www.shadertoy.com/new) и нажмите **Play**. Шейдер использует `iTime` и `iResolution`. Текстуры не нужны.
 
-To inspect the blink, try setting `phase` in `sdEye` to `3.5`. The lid stays closed while the arm keeps moving.
+Чтобы рассмотреть моргание, в функции `sdEye` замените вычисление `phase` на `float phase = 3.5;`. Глаз останется закрытым, а рука продолжит двигаться.
 
 ---
 
-[← Ray tracing](https://github.com/Jigokuraku01/GPGPUTasks2026/tree/task08) · [All projects](https://github.com/Jigokuraku01/GPGPUTasks2026#projects) · [Rasterization →](https://github.com/Jigokuraku01/GPGPUTasks2026/tree/task10)
+[← Трассировка лучей](https://github.com/Jigokuraku01/GPGPUTasks2026/blob/task08/README.md) · [Все проекты](https://github.com/Jigokuraku01/GPGPUTasks2026#графика) · [Растеризация →](https://github.com/Jigokuraku01/GPGPUTasks2026/blob/task10/README.md)
 
-[Original brief ↗](https://github.com/GPGPUCourse/GPGPUTasks2026/tree/task09)
+[Исходное задание ↗](https://github.com/GPGPUCourse/GPGPUTasks2026/tree/task09)
