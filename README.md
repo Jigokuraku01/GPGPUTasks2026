@@ -1,31 +1,31 @@
-**English** · [Русский](README_RU.md) · [← GPU gallery](https://github.com/Jigokuraku01/GPGPUTasks2026#projects) · OpenCL · [V100 benchmark](https://github.com/GPGPUCourse/GPGPUTasks2026/pull/211#issuecomment-5859472249)
+**Русский** · [English](README_EN.md) · [← Галерея GPU](https://github.com/Jigokuraku01/GPGPUTasks2026#графика) · [Код](https://github.com/Jigokuraku01/GPGPUTasks2026/tree/task01) · OpenCL · [Замеры V100](https://github.com/GPGPUCourse/GPGPUTasks2026/pull/211#issuecomment-5859472249)
 
-# Coalesced matrix addition
+# Сложение матриц и доступ к памяти в OpenCL
 
-Both kernels compute `C[i] = A[i] + B[i]` for **134,217,728 elements**. Changing where adjacent work-items read and write cut the median time from **96.703 ms to 1.947 ms** on a Tesla V100.
+Два ядра вычисляют `C[i] = A[i] + B[i]` для **134 217 728 элементов**. На Tesla V100 я сократил медианное время с **96,703 до 1,947 мс**, распределив соседние элементы матрицы между соседними потоками.
 
-![The first six work-items touch scattered indices in one kernel and consecutive indices in the other. Timings are 96.703 and 1.947 milliseconds.](docs/images/coalescing.svg)
+![В первом ядре шесть соседних потоков обращаются к разбросанным по памяти элементам, во втором — к шести идущим подряд. Время работы составило 96,703 и 1,947 мс соответственно.](docs/images/coalescing-ru.svg)
 
-*The colored cells show the first six accesses schematically. The index labels give the actual stride.*
+*Цветом показаны первые шесть обращений к памяти. Расстояния на схеме условные, точный шаг можно увидеть по индексам.*
 
-## Follow two neighboring work-items
+## Что читают два соседних потока
 
-The [scattered kernel](src/kernels/cl/aplusb_matrix_bad.cl) maps a linear work-item index `t` to `(t × 65,537) mod N`. The first two work-items access addresses **262,148 bytes apart** in each array. Since `N = 2²⁷` and the stride is odd, this visits every element exactly once.
+В [первом ядре](src/kernels/cl/aplusb_matrix_bad.cl) поток с линейным номером `t` обращается к элементу `(t × 65 537) mod N`. Поток 0 читает элемент 0, а поток 1 — элемент 65 537. В каждом из массивов между этими адресами **262 148 байт**. Шаг нечётный, а `N = 2²⁷`, поэтому каждый элемент встречается ровно один раз.
 
-The [row-major kernel](src/kernels/cl/aplusb_matrix_good.cl) uses `y × width + x`. Moving one column to the right advances just four bytes. The GPU can combine neighboring requests into fewer memory transactions.
+Во [втором ядре](src/kernels/cl/aplusb_matrix_good.cl) индекс равен `y × width + x`. В пределах строки адреса соседних элементов отличаются всего на **4 байта**. Видеокарта может объединить запросы соседних потоков и выполнить меньше транзакций памяти.
 
-## What the benchmark measures
+## Сравнение на Tesla V100
 
-| OpenCL kernel | Work-group | Median of 10 runs |
+| Доступ к памяти | Размер рабочей группы | Медиана 10 запусков |
 | :--- | ---: | ---: |
-| Scattered | 256 × 1 | 96.703 ms |
-| Row-major | 128 × 2 | **1.947 ms** |
+| С большим шагом | 256 × 1 | 96,703 мс |
+| По строкам | 128 × 2 | **1,947 мс** |
 
-The [benchmark](src/main_aplusb_matrix.cpp) uses two input matrices and one output matrix, each 16,384 × 8,192 unsigned integers. It checks every sum on the CPU. The **49.7×** ratio compares these two implementations on that input.
+В [тесте](src/main_aplusb_matrix.cpp) две входные матрицы и одна выходная. Размер каждой — 16 384 × 8 192 элемента типа `uint`. Программа проверяет каждую сумму на CPU. На этих данных вторая реализация быстрее первой в **49,7 раза**.
 
-## Run locally
+## Запуск
 
-Use CMake 3.20+, Ninja, a C++17 compiler, GoogleTest, the Vulkan SDK with `glslc` and an OpenCL runtime. See the [Linux dependencies](scripts/linux/).
+Понадобятся CMake 3.20 или новее, Ninja, компилятор с поддержкой C++17, GoogleTest, Vulkan SDK с `glslc` и среда выполнения OpenCL. [Зависимости для Linux](scripts/linux/).
 
 ```sh
 git clone --single-branch --branch task01 https://github.com/Jigokuraku01/GPGPUTasks2026.git
@@ -35,10 +35,10 @@ cmake --build build --parallel 2 --target main_aplusb_matrix
 ./build/main_aplusb_matrix 0
 ```
 
-The last argument selects a device. Replace `0` with the index of your OpenCL device.
+Последний аргумент задаёт номер устройства OpenCL. Замените `0` на индекс нужного устройства.
 
 ---
 
-[← Device explorer](https://github.com/Jigokuraku01/GPGPUTasks2026/tree/task00) · [All projects](https://github.com/Jigokuraku01/GPGPUTasks2026#projects) · [Mandelbrot →](https://github.com/Jigokuraku01/GPGPUTasks2026/tree/task02)
+[← Устройства OpenCL](https://github.com/Jigokuraku01/GPGPUTasks2026/blob/task00/README.md) · [Все проекты](https://github.com/Jigokuraku01/GPGPUTasks2026#графика) · [Множество Мандельброта →](https://github.com/Jigokuraku01/GPGPUTasks2026/blob/task02/README.md)
 
-[Original brief ↗](https://github.com/GPGPUCourse/GPGPUTasks2026/tree/task01)
+[Исходное задание ↗](https://github.com/GPGPUCourse/GPGPUTasks2026/tree/task01)
