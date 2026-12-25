@@ -1,28 +1,32 @@
-**English** · [Русский](README_RU.md) · [← GPU gallery](https://github.com/Jigokuraku01/GPGPUTasks2026#projects) · CUDA · [V100 benchmark](https://github.com/GPGPUCourse/GPGPUTasks2026/pull/729#issuecomment-6748276769)
+**Русский** · [English](README_EN.md) · [← Галерея GPU](https://github.com/Jigokuraku01/GPGPUTasks2026#графика) · [Код](https://github.com/Jigokuraku01/GPGPUTasks2026/tree/task07) · CUDA · [Замеры V100](https://github.com/GPGPUCourse/GPGPUTasks2026/pull/729#issuecomment-6748276769)
 
-# Sparse matrix–vector multiplication
+# Умножение разреженной матрицы на вектор
 
-For a million-by-million sparse matrix, a row might contain one value or 128. I assigned **one CUDA warp per row** and measured how much the distribution of row lengths changes throughput.
+Я выделил **один варп CUDA на строку** и измерил, как длина строк влияет на скорость умножения. Во всех пяти тестах у матрицы миллион строк и миллион столбцов. В каждой строке хранится от 1 до 128 элементов.
 
-![Throughput in billions of nonzeros per second. Exactly 32 per row gives 50.17, 128 gives 55.00, 1 to 32 gives 39.59, 1 to 128 gives 50.38 and 32 to 128 gives 50.65.](docs/images/sparse.svg)
+![Скорость в миллиардах элементов в секунду. Для строк длиной 32 и 128 она равна 50,17 и 55,00. Для диапазонов 1–32, 1–128 и 32–128 получены 39,59, 50,38 и 50,65.](docs/images/sparse-ru.svg)
 
-*Five matrices on a Tesla V100. Each bar uses the median of ten runs. Their mean throughput is **49.16 billion nonzeros/s**.*
+*Для каждой матрицы я взял медиану времени десяти запусков на Tesla V100. Средняя скорость по пяти тестам — **49,16 млрд ненулевых элементов в секунду**.*
 
-## Where the work goes
+## Как варп обрабатывает строку
 
-The [CSR representation](src/main_csr_spmv.cpp) stores values and column indices in flat arrays. Two consecutive offsets mark the start and end of a row. For each stored entry, the kernel multiplies its value by the vector element at that column.
+В [формате CSR](src/main_csr_spmv.cpp) значения и номера столбцов лежат в двух одномерных массивах. Два соседних смещения в третьем массиве задают границы строки.
 
-- [Lane 0](src/kernels/cu/sparse_csr_matrix_vector_multiplication.cu) starts at the first entry, lane 1 at the second and so on. Each lane advances by 32.
-- Five `__shfl_down_sync` steps fold the partial sums into lane 0, which writes the row result.
-- The driver checks each row against a CPU reference, parallelized with OpenMP when available.
+1. [Ядро CUDA](src/kernels/cu/sparse_csr_matrix_vector_multiplication.cu) распределяет элементы строки между 32 потоками варпа. Поток с номером 0 берёт элементы со смещениями 0, 32, 64 и далее от начала строки. Поток с номером 1 начинает с индекса 1 и идёт с тем же шагом.
+2. Каждый поток умножает свои значения на элементы вектора с соответствующими номерами столбцов и суммирует произведения.
+3. За пять шагов `__shfl_down_sync` частичные суммы сходятся в потоке 0. Он записывает результат для всей строки.
 
-## Why the shortest rows lose throughput
+Программа сверяет каждую строку с эталоном на CPU. Если доступен OpenMP, расчёт эталона идёт параллельно.
 
-With 32 entries, every lane has a product to compute. With just one, 31 lanes have no product, but the warp still reduces the sum. The **1–32** workload averaged about 16.5 entries per row and processed **39.59 billion nonzeros/s**. The fixed 32-entry workload reached **50.17 billion/s**.
+## Почему короткие строки замедляют вычисления
 
-## Run locally
+При 32 элементах в строке каждый поток выполняет одно умножение. Если в строке всего один элемент, умножение выполняет только первый поток, но весь варп всё равно проходит пять шагов суммирования.
 
-Use CMake 3.20+, Ninja, a C++17 compiler, GoogleTest, the Vulkan SDK with `glslc` and the CUDA Toolkit. Replace `86` with your GPU’s compute capability without the decimal point. See the [Linux dependencies](scripts/linux/).
+Когда длина строк менялась **от 1 до 32** элементов и в среднем составляла 16,5, скорость достигала **39,59 млрд элементов в секунду**. При фиксированной длине **32** она выросла до **50,17 млрд элементов в секунду**.
+
+## Запуск
+
+Для сборки нужны CMake 3.20 или новее, Ninja, компилятор C++17, GoogleTest, Vulkan SDK с `glslc` и CUDA Toolkit. [Скрипты для Linux](scripts/linux/) помогут установить зависимости. В параметре `CMAKE_CUDA_ARCHITECTURES` замените `86` на версию Compute Capability вашей видеокарты без точки.
 
 ```sh
 git clone --single-branch --branch task07 https://github.com/Jigokuraku01/GPGPUTasks2026.git
@@ -33,10 +37,10 @@ cmake --build build --parallel 2 --target main_sparse_matrix_multiply
 ./build/main_sparse_matrix_multiply 0
 ```
 
-The last argument selects a device. Replace `0` with the index of your CUDA GPU.
+Последний аргумент выбирает устройство CUDA. Замените `0` на индекс своей видеокарты.
 
 ---
 
-[← Merge sort](https://github.com/Jigokuraku01/GPGPUTasks2026/tree/task06) · [All projects](https://github.com/Jigokuraku01/GPGPUTasks2026#projects) · [Ray tracing →](https://github.com/Jigokuraku01/GPGPUTasks2026/tree/task08)
+[← Сортировка слиянием](https://github.com/Jigokuraku01/GPGPUTasks2026/blob/task06/README.md) · [Все проекты](https://github.com/Jigokuraku01/GPGPUTasks2026#графика) · [Трассировка лучей →](https://github.com/Jigokuraku01/GPGPUTasks2026/blob/task08/README.md)
 
-[Original brief ↗](https://github.com/GPGPUCourse/GPGPUTasks2026/tree/task07)
+[Исходное задание ↗](https://github.com/GPGPUCourse/GPGPUTasks2026/tree/task07)
