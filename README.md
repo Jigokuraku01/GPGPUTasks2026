@@ -1,4 +1,4 @@
-[← GPU gallery](https://github.com/Jigokuraku01/GPGPUTasks2026#projects) · OpenCL · [V100 benchmark](https://github.com/GPGPUCourse/GPGPUTasks2026/pull/211#issuecomment-5859472249) · [Original brief ↗](https://github.com/GPGPUCourse/GPGPUTasks2026/tree/task01)
+**English** · [Русский](README_RU.md) · [← GPU gallery](https://github.com/Jigokuraku01/GPGPUTasks2026#projects) · OpenCL · [V100 benchmark](https://github.com/GPGPUCourse/GPGPUTasks2026/pull/211#issuecomment-5859472249)
 
 # Coalesced matrix addition
 
@@ -19,7 +19,7 @@ The [row-major kernel](src/kernels/cl/aplusb_matrix_good.cl) uses `y × width + 
 | OpenCL kernel | Work-group | Median of 10 runs |
 | :--- | ---: | ---: |
 | Scattered | 256 × 1 | 96.703 ms |
-| Row-major | 128 × 2 | 1.947 ms |
+| Row-major | 128 × 2 | **1.947 ms** |
 
 The [benchmark](src/main_aplusb_matrix.cpp) uses two input matrices and one output matrix, each 16,384 × 8,192 unsigned integers. It checks every sum on the CPU. The **49.7×** ratio compares these two implementations on that input.
 
@@ -40,3 +40,5 @@ The last argument selects a device. Replace `0` with the index of your OpenCL de
 ---
 
 [← Device explorer](https://github.com/Jigokuraku01/GPGPUTasks2026/tree/task00) · [All projects](https://github.com/Jigokuraku01/GPGPUTasks2026#projects) · [Mandelbrot →](https://github.com/Jigokuraku01/GPGPUTasks2026/tree/task02)
+
+[Original brief ↗](https://github.com/GPGPUCourse/GPGPUTasks2026/tree/task01)
