@@ -1,4 +1,4 @@
-[← GPU gallery](https://github.com/Jigokuraku01/GPGPUTasks2026#projects) · CUDA · [V100 benchmark](https://github.com/GPGPUCourse/GPGPUTasks2026/pull/496#issuecomment-6273781513) · [Original brief ↗](https://github.com/GPGPUCourse/GPGPUTasks2026/tree/task04)
+**English** · [Русский](README_RU.md) · [← GPU gallery](https://github.com/Jigokuraku01/GPGPUTasks2026#projects) · CUDA · [V100 benchmark](https://github.com/GPGPUCourse/GPGPUTasks2026/pull/496#issuecomment-6273781513)
 
 # A single-pass prefix scan
 
@@ -37,3 +37,5 @@ The last argument selects a device. Replace `0` with the index of your CUDA GPU.
 ---
 
 [← Tensor Cores](https://github.com/Jigokuraku01/GPGPUTasks2026/tree/task03) · [All projects](https://github.com/Jigokuraku01/GPGPUTasks2026#projects) · [Radix sort →](https://github.com/Jigokuraku01/GPGPUTasks2026/tree/task05)
+
+[Original brief ↗](https://github.com/GPGPUCourse/GPGPUTasks2026/tree/task04)
