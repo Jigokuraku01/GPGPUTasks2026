@@ -1,4 +1,4 @@
-[← GPU gallery](https://github.com/Jigokuraku01/GPGPUTasks2026#projects) · CUDA · [V100 benchmark](https://github.com/GPGPUCourse/GPGPUTasks2026/pull/405#issuecomment-6128087099) · [Original brief ↗](https://github.com/GPGPUCourse/GPGPUTasks2026/tree/task03)
+**English** · [Русский](README_RU.md) · [← GPU gallery](https://github.com/Jigokuraku01/GPGPUTasks2026#projects) · CUDA · [V100 benchmark](https://github.com/GPGPUCourse/GPGPUTasks2026/pull/405#issuecomment-6128087099)
 
 # Matrix multiplication on Tensor Cores
 
@@ -45,3 +45,5 @@ The last argument selects a device. Replace `0` with the index of your CUDA GPU.
 ---
 
 [← Mandelbrot](https://github.com/Jigokuraku01/GPGPUTasks2026/tree/task02) · [All projects](https://github.com/Jigokuraku01/GPGPUTasks2026#projects) · [Prefix scan →](https://github.com/Jigokuraku01/GPGPUTasks2026/tree/task04)
+
+[Original brief ↗](https://github.com/GPGPUCourse/GPGPUTasks2026/tree/task03)
