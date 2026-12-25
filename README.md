@@ -1,4 +1,4 @@
-[← GPU gallery](https://github.com/Jigokuraku01/GPGPUTasks2026#projects) · OpenCL · [V100 benchmark](https://github.com/GPGPUCourse/GPGPUTasks2026/pull/310#issuecomment-6000969869) · [Original brief ↗](https://github.com/GPGPUCourse/GPGPUTasks2026/tree/task02)
+**English** · [Русский](README_RU.md) · [← GPU gallery](https://github.com/Jigokuraku01/GPGPUTasks2026#projects) · OpenCL · [V100 benchmark](https://github.com/GPGPUCourse/GPGPUTasks2026/pull/310#issuecomment-6000969869)
 
 # Mandelbrot and parallel reduction
 
@@ -47,3 +47,5 @@ The last argument selects a device. Replace `0` with the index of your OpenCL de
 ---
 
 [← Matrix addition](https://github.com/Jigokuraku01/GPGPUTasks2026/tree/task01) · [All projects](https://github.com/Jigokuraku01/GPGPUTasks2026#projects) · [Tensor Cores →](https://github.com/Jigokuraku01/GPGPUTasks2026/tree/task03)
+
+[Original brief ↗](https://github.com/GPGPUCourse/GPGPUTasks2026/tree/task02)
