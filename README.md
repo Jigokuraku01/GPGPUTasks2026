@@ -1,51 +1,51 @@
-**English** · [Русский](README_RU.md) · [← GPU gallery](https://github.com/Jigokuraku01/GPGPUTasks2026#projects) · CUDA · [V100 benchmark](https://github.com/GPGPUCourse/GPGPUTasks2026/pull/870#issuecomment-7476493011)
+**Русский** · [English](README_EN.md) · [← Галерея GPU](https://github.com/Jigokuraku01/GPGPUTasks2026#графика) · [Код](https://github.com/Jigokuraku01/GPGPUTasks2026/tree/task10) · CUDA · [Замеры V100](https://github.com/GPGPUCourse/GPGPUTasks2026/pull/870#issuecomment-7476493011)
 
-# A software rasterizer in CUDA
+# Программная растеризация на CUDA
 
-My first CUDA rasterizer took **75.03 ms** per frame on San Miguel. After optimizing the pipeline I measured **9.07 ms** on the same Tesla V100. Each pixel stores a visible surface normal as RGB. Follow the columns on the left to see the colors change as the surfaces turn away from the camera.
+Я сократил время отрисовки двора San Miguel из **9,98 млн треугольников** с 75,03 до **9,07 мс** на Tesla V100. Цвет каждого пикселя кодирует нормаль видимой поверхности. На колоннах слева хорошо видно, как меняется направление нормали.
 
-![San Miguel courtyard. Columns, arches, a fountain and leaves are colored by surface orientation.](docs/images/san-miguel.webp)
+![Двор San Miguel с колоннами, арками и фонтаном. Цвет показывает ориентацию поверхности.](docs/images/san-miguel.webp)
 
-*San Miguel · 9,980,699 triangles · 3,840 × 2,108 pixels · **9.07 ms** per frame on a Tesla V100.*
+*San Miguel · 9 980 699 треугольников · 3 840 × 2 108 пикселей · ускорение в 8,27 раза.*
 
-## From triangles to pixels
+## От треугольников к пикселям
 
-1. [Clip and project](src/kernels/cu/prepare_screen_triangles.cu) the triangles into screen space. The [pipeline](src/kernels/cu/rasterization_pipeline.cu) counts the outputs, computes [offsets](src/kernels/cu/build_offsets.cu) with a prefix scan and fills a compact array.
-2. [Bin the triangles](src/kernels/cu/count_tile_triangles.cu) into 16 × 16 pixel tiles. Each tile gets a list of candidates that can reach it.
-3. [Rasterize a tile](src/kernels/cu/rasterize_tiles.cu) with one block. Each thread tests a pixel against candidate triangles and keeps the closest fragment.
+1. [Отсекаю и проецирую](src/kernels/cu/prepare_screen_triangles.cu) треугольники на экран. [Конвейер](src/kernels/cu/rasterization_pipeline.cu) подсчитывает, сколько треугольников получилось, вычисляет [смещения](src/kernels/cu/build_offsets.cu) через префиксную сумму и заполняет компактный массив.
+2. [Разбиваю экран на тайлы](src/kernels/cu/count_tile_triangles.cu) по 16 × 16 пикселей. Для каждого собираю список треугольников, которые могут его пересечь.
+3. [Отрисовываю каждый тайл](src/kernels/cu/rasterize_tiles.cu) одним блоком CUDA. Поток проверяет для своего пикселя треугольники из списка и оставляет ближайший фрагмент.
 
-## Skipping work in dense tiles
+## Как пропустить лишние проверки
 
-Each block has eight warps. Normally each warp covers 16 × 2 pixels. On dense tiles I switch to 8 × 4 regions and use an eight-bit mask to record which regions a triangle can overlap. If a warp’s bit is clear, all 32 lanes skip that triangle.
+В блоке восемь варпов. Обычно на каждый приходится полоса 16 × 2 пикселя. Для тайлов с длинными списками я перешёл к областям 8 × 4 и отвёл по одному биту маски на каждую область. Если соответствующий бит сброшен, все 32 потока варпа пропускают треугольник.
 
-The [packed representation](src/kernels/cu/rasterization_types.cuh) leaves 24 bits for the triangle ID. The kernel uses masks only when the IDs fit and the tile has at least 512 references.
+В [упакованной записи](src/kernels/cu/rasterization_types.cuh) под номер треугольника остаётся 24 бита. Ядро использует маски, только если номера помещаются в 24 бита и в списке тайла не менее 512 записей.
 
-![Powerplant normal buffer with fine girders and pipes](docs/images/powerplant.webp)
+![Карта нормалей Powerplant с тонкими балками и трубами](docs/images/powerplant.webp)
 
-*Powerplant · 12,759,246 triangles · 3,228 × 1,901 pixels.*
+*Powerplant · 12 759 246 треугольников · 3 228 × 1 901 пиксель.*
 
-## When the optimization pays off
+## Когда оптимизация окупается
 
-| Scene | [First working version](https://github.com/GPGPUCourse/GPGPUTasks2026/pull/870#issuecomment-7464937129) | [Final version](https://github.com/GPGPUCourse/GPGPUTasks2026/pull/870#issuecomment-7476493011) | Change |
+| Сцена | [Первая версия](https://github.com/GPGPUCourse/GPGPUTasks2026/pull/870#issuecomment-7464937129) | [Итоговая версия](https://github.com/GPGPUCourse/GPGPUTasks2026/pull/870#issuecomment-7476493011) | Изменение |
 | :--- | ---: | ---: | ---: |
-| San Miguel | 75.0306 ms | 9.0711 ms | 8.27× faster |
-| Powerplant | 76.9416 ms | 16.9725 ms | 4.53× faster |
-| Gnome | 0.8201 ms | 1.3405 ms | 1.63× slower |
-| **Mean** | **50.931 ms** | **9.128 ms** | **5.58× faster** |
+| San Miguel | 75,0306 мс | 9,0711 мс | в 8,27 раза быстрее |
+| Powerplant | 76,9416 мс | 16,9725 мс | в 4,53 раза быстрее |
+| Gnome | 0,8201 мс | 1,3405 мс | в 1,63 раза медленнее |
+| **Среднее** | **50,931 мс** | **9,128 мс** | **в 5,58 раза быстрее** |
 
-Each scene uses the median of 100 frames on a Tesla V100. The overall ratio compares the means of those three medians across two CUDA revisions. It includes all changes between the revisions. The earlier implementation still wins on the 764-triangle Gnome.
+Для каждой сцены я взял медиану по 100 кадрам на Tesla V100. В последней строке сравнил средние значения трёх медиан. Ускорение учитывает все изменения между двумя версиями. На маленькой модели Gnome из 764 треугольников первая версия остаётся быстрее.
 
-## Comparing pixels with the CPU
+## Сравнение с эталоном на CPU
 
 <p align="center">
-  <img src="docs/images/gnome.webp" width="360" alt="Faceted Gnome rendered with surface normals">
+  <img src="docs/images/gnome.webp" width="360" alt="Грани модели Gnome раскрашены по направлению нормалей">
 </p>
 
-The [reference check](src/main_rasterization.cpp#L339-L343) counts a pixel if any color channel differs by more than one level. Gnome and San Miguel had zero such pixels. Powerplant had **39 out of 6,136,428**. Compare the same Gnome mesh in the [ray tracer](https://github.com/Jigokuraku01/GPGPUTasks2026/tree/task08).
+[Проверка](src/main_rasterization.cpp#L339-L343) учитывает пиксель, если хотя бы один цветовой канал отличается от эталона больше чем на единицу. В Gnome и San Miguel таких пикселей не было, в Powerplant их **39 из 6 136 428**. Эту же модель гнома можно посмотреть в [трассировщике лучей](https://github.com/Jigokuraku01/GPGPUTasks2026/blob/task08/README.md).
 
-## Run locally
+## Запуск
 
-Use CMake 3.20+, Ninja, a C++17 compiler, GoogleTest, the Vulkan SDK with `glslc` and the CUDA Toolkit. Replace `86` with your GPU’s compute capability without the decimal point. See the [Linux dependencies](scripts/linux/).
+Для сборки нужны CMake 3.20 или новее, Ninja, компилятор C++17, GoogleTest, Vulkan SDK с `glslc` и CUDA Toolkit. В параметре `CMAKE_CUDA_ARCHITECTURES` замените `86` на версию Compute Capability вашей видеокарты без точки. [Скрипты для Linux](scripts/linux/) помогут установить зависимости.
 
 ```sh
 git clone --single-branch --branch task10 https://github.com/Jigokuraku01/GPGPUTasks2026.git
@@ -56,12 +56,14 @@ cmake --build build --parallel 2 --target main_rasterization
 ./build/main_rasterization 0
 ```
 
-The last argument selects a device. Replace `0` with the index of your GPU with both CUDA and Vulkan support.
+Последний аргумент `0` — номер видеокарты с поддержкой CUDA и Vulkan. Укажите номер своего устройства.
 
-Gnome is bundled. For the large scenes, unpack [Powerplant](https://casual-effects.com/g3d/data10/research/model/powerplant/powerplant.zip) to `data/powerplant/powerplant.obj` and [San Miguel](https://casual-effects.com/g3d/data10/research/model/San_Miguel/San_Miguel.zip) to `data/san-miguel/san-miguel.obj`. Look for `normals_sw_CUDA.bmp` in each scene’s subdirectory under `results/`.
+Модель Gnome уже в репозитории. Для больших сцен распакуйте [Powerplant](https://casual-effects.com/g3d/data10/research/model/powerplant/powerplant.zip) в `data/powerplant/powerplant.obj`, а [San Miguel](https://casual-effects.com/g3d/data10/research/model/San_Miguel/San_Miguel.zip) — в `data/san-miguel/san-miguel.obj`.
+
+После запуска откройте `normals_sw_CUDA.bmp` в каталоге соответствующей сцены внутри `results/`.
 
 ---
 
-[← GLSL animation](https://github.com/Jigokuraku01/GPGPUTasks2026/tree/task09) · [All projects](https://github.com/Jigokuraku01/GPGPUTasks2026#projects)
+[← Анимация на GLSL](https://github.com/Jigokuraku01/GPGPUTasks2026/blob/task09/README.md) · [Все проекты](https://github.com/Jigokuraku01/GPGPUTasks2026#графика)
 
-[Original brief ↗](https://github.com/GPGPUCourse/GPGPUTasks2026/tree/task10)
+[Исходное задание ↗](https://github.com/GPGPUCourse/GPGPUTasks2026/tree/task10)
